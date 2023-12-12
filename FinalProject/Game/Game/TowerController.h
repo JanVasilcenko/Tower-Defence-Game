@@ -9,11 +9,19 @@ class TowerController : public MyEngine::Component {
 	std::vector<std::string> DeserializeArray(rapidjson::Value& arrayData);
 
 private:
-	// std::shared_ptr<MyEngine::GameObject> _shot;
+	std::string _atlas;
+	std::vector<std::string> _sprites;
+	std::vector<std::string> _names;
+	std::vector<glm::vec3> _offsets;
 	void GenerateTowerComponents(std::string atlas, std::vector<std::string> sprites, std::vector<std::string> names, std::vector<glm::vec3> offsets);
-	std::shared_ptr<MyEngine::GameObject> _shot;
-	void Shoot();
-	void GenerateNewShot();
+	std::vector<std::shared_ptr<MyEngine::GameObject>> components;
+	std::vector<std::shared_ptr<MyEngine::GameObject>> shots;
+	void Shooting(float deltaTime);
+	void GenerateNewShot(glm::vec3 origin_pos);
 	void TestEnemy();
+	int shot_counter= 0;
+	glm::vec2 t_move = glm::vec2(0.f, 0.f);
+	glm::vec2 s_move = glm::vec2(0.f, 0.f);
 	float timer = 0.0f;
+	bool hasShot;
 };

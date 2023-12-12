@@ -21,7 +21,7 @@
 						"serializedData": {
 							"atlas": "towers",
 							"sprites": [ "13.png", "11.png", "10.png", "35.png" ],
-							"names": [ "base", "front", "back", "shot" ],
+							"names": [ "base", "front", "back", "shot0" ],
 							"offsets": [
 								[ 2, 0, 0 ],
 								[ 0, 0, 0 ],
