@@ -23,5 +23,9 @@ private:
 	glm::vec2 t_move = glm::vec2(0.f, 0.f);
 	glm::vec2 s_move = glm::vec2(0.f, 0.f);
 	float timer = 0.0f;
-	bool hasShot;
+
+	// All test stuff - REMEMBER TO REMOVE
+	std::shared_ptr<MyEngine::GameObject> _enemy;
+	bool destroyEnemy = false;
+	int animation = 54;
 };

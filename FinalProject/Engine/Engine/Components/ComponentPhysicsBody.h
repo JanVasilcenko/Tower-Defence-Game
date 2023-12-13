@@ -23,6 +23,7 @@ public:
 	void addImpulse(glm::vec2 impulse);
 	void setLinearVelocity(glm::vec2 velocity);
 	glm::vec2 getLinearVelocity();
+	void setGravityScale(float32 scale);
 
 private:
 	b2World* _world;

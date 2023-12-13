@@ -8,9 +8,12 @@ class ComponentController : public MyEngine::Component {
 	void KeyEvent(SDL_Event&) override;
 	void OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) override;
 	void OnCollisionEnd(ComponentPhysicsBody* other, b2Manifold* manifold) override;
+public:
+	bool collision = false;
 
 private:
 	std::weak_ptr<ComponentPhysicsBody> _body;
+	
 	glm::vec3 _mov;
 	bool _jump;
 	bool _grounded;
