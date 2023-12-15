@@ -1,106 +1,106 @@
 {
-	"root": {
-		"name": "_root",
-		"transform": {
-			"position": [0, 0, 0],
-			"rotation": [0, 0, 0],
-			"scale": [1, 1, 1]
-		},
-		"components": [],
-		"children": [
-			{
-				"name": "EnemySpawner",
-				"transform": {
-					"position": [100, 100, 0],
-					"rotation": [0, 0, 0],
-					"scale": [1, 1, 1]
-				},
-				"components": [
-					{
-						"typeId": "WAVE_SPAWNER",
-						"serializedData": {
-							"waves": [
-								{
-								"enemyType": "Wolf",
-								"enemyCount": 2,
-								"spawnInterval":2.0,
-								"health":1,
-								"speed":0.7
-								},
-								{
-								"enemyType": "Orc",
-								"enemyCount": 2,
-								"spawnInterval":2.0,
-								"health":1,
-								"speed":0.7
-								},
-								{
-								"enemyType": "Fly",
-								"enemyCount": 2,
-								"spawnInterval":2.0,
-								"health":1,
-								"speed":0.7
-								},
-								{
-								"enemyType": "Slime",
-								"enemyCount": 2,
-								"spawnInterval":2.0,
-								"health":1,
-								"speed":0.7
-								}
-								]
-							}	
-						]	
-					}
-			},
-		    {
-			"name": "camera",
-			"transform": {
-			  "position": [ 0, 300, 0 ],
-			  "rotation": [ 0, 0, 0 ],
-			  "scale": [ 1, 1, 1 ]
-			},
-			"components": [
-			  {
-				"typeId": "CAMERA",
-				"serializedData": {
-				  "projectionType": 0,
-				  "projectionParams": [ 300, -1, 1 ]
-				}
-			  }
-			],
-			"children": []
-		    },
-		    {
-			"name": "layout",
-			"transform": {
-			  "position": [ 0, 0, 0 ],
-			  "rotation": [ 0, 0, 0 ],
-			  "scale": [ 1, 1, 1 ]
-			},
-			"components": [
-			  {
-				"typeId": "LAYOUT",
-				"serializedData": {
-				  "tilemap": [
-					[ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-					[ 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0 ],
-					[ 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0 ],
-					[ 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0 ],
-					[ 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0 ],
-					[ 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1 ],
-					[ 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0 ],
-					[ 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0 ],
-					[ 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 ],
-					[ 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0 ],
-					[ 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0 ],
-					[ 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0 ]
-				  ]
-				}
-			  }
-			],
-			"children": []
-		  }
-		]
-    }
+  "root": {
+    "name": "_root",
+    "transform": {
+      "position": [ 0, 0, 0 ],
+      "rotation": [ 0, 0, 0 ],
+      "scale": [ 1, 1, 1 ]
+    },
+    "components": [],
+    "children": [
+      {
+        "name": "EnemySpawner",
+        "transform": {
+          "position": [ 100, 100, 0 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": [ 1, 1, 1 ]
+        },
+        "components": [
+          {
+            "typeId": "WAVE_SPAWNER",
+            "serializedData": {
+              "waves": [
+                {
+                  "enemyType": "Wolf",
+                  "enemyCount": 2,
+                  "spawnInterval": 2.0,
+                  "health": 1,
+                  "speed": 0.7
+                },
+                {
+                  "enemyType": "Orc",
+                  "enemyCount": 2,
+                  "spawnInterval": 2.0,
+                  "health": 1,
+                  "speed": 0.7
+                },
+                {
+                  "enemyType": "Fly",
+                  "enemyCount": 2,
+                  "spawnInterval": 2.0,
+                  "health": 1,
+                  "speed": 0.7
+                },
+                {
+                  "enemyType": "Slime",
+                  "enemyCount": 2,
+                  "spawnInterval": 2.0,
+                  "health": 1,
+                  "speed": 0.7
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "camera",
+        "transform": {
+          "position": [ 0, 300, 0 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": [ 1, 1, 1 ]
+        },
+        "components": [
+          {
+            "typeId": "CAMERA",
+            "serializedData": {
+              "projectionType": 0,
+              "projectionParams": [ 300, -1, 1 ]
+            }
+          }
+        ],
+        "children": []
+      },
+      {
+        "name": "layout",
+        "transform": {
+          "position": [ 0, 0, 0 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": [ 1, 1, 1 ]
+        },
+        "components": [
+          {
+            "typeId": "LAYOUT",
+            "serializedData": {
+              "tilemap": [
+                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+                [ 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0 ],
+                [ 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0 ],
+                [ 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0 ],
+                [ 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0 ],
+                [ 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1 ],
+                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0 ],
+                [ 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0 ],
+                [ 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 ],
+                [ 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0 ],
+                [ 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0 ],
+                [ 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0 ]
+              ]
+            }
+          }
+        ],
+        "children": []
+      }
+    ]
+  }
 }
