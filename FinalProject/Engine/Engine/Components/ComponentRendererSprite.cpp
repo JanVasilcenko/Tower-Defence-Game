@@ -25,6 +25,11 @@ void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprit
 	_sprite = _atlas->get(idSprite);
 }
 
+void ComponentRendererSprite::SetScale(glm::vec2 scale)
+{
+	_sprite.setScale(scale);
+}
+
 void ComponentRendererSprite::Render(sre::RenderPass& renderPass) {
 	auto gameObject = GetGameObject().lock();
 	if (!gameObject)
