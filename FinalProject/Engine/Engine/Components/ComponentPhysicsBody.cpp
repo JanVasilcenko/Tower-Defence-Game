@@ -18,7 +18,6 @@ ComponentPhysicsBody::~ComponentPhysicsBody() {
 		_world->DestroyBody(_body);
 		_body = nullptr;
 	}
-
 	_world = nullptr;
 }
 
@@ -104,4 +103,8 @@ void ComponentPhysicsBody::setLinearVelocity(glm::vec2 velocity) {
 		_body->SetAwake(true);
 	}
 	_body->SetLinearVelocity(v);
+}
+
+void ComponentPhysicsBody::setGravityScale(float32 scale) {
+	_body->SetGravityScale(scale);
 }
