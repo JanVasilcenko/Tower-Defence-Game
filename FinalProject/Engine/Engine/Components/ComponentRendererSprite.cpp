@@ -11,7 +11,11 @@ void ComponentRendererSprite::Init(rapidjson::Value& serializedData) {
 	);
 }
 
-void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprite)
+void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprite) {
+	SetSprite(idAtlas, idSprite, false);
+}
+
+void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprite, bool flipped)
 {
 	if (idAtlas == "SINGLE") {
 		auto tex = sre::Texture::create().withFile("data/" + idSprite + ".png")
@@ -23,6 +27,7 @@ void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprit
 	}
 	_atlas = MyEngine::ResourceManager::GetAtlas(idAtlas);
 	_sprite = _atlas->get(idSprite);
+	_sprite.setFlip({ flipped, false });
 }
 
 void ComponentRendererSprite::SetScale(glm::vec2 scale)

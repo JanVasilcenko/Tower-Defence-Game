@@ -8,9 +8,19 @@
 #include "Game/ComponentPlatform.h"
 #include "Game/ComponentPlatformMove.h"
 #include "Game/ComponentSpline.h"
+#include "Game/MinionController.h"
+#include "Game/WaveSpawnerComponent.h"
 
 MyEngine::Engine engine;
 
 int main() {
+	MyEngine::ComponentFactory::RegisterComponentOfType("CONTROLLER", []() { return std::make_shared<ComponentController>(); });
+	MyEngine::ComponentFactory::RegisterComponentOfType("FOLLOW_TARGET", []() { return std::make_shared<ComponentFollowTarget>(); });
+	MyEngine::ComponentFactory::RegisterComponentOfType("PLATFORM_BUILDER", []() { return std::make_shared<ComponentPlatform>(); });
+	MyEngine::ComponentFactory::RegisterComponentOfType("MINION_CONTROLLER", []() { return std::make_shared<MinionController>(); });
+	MyEngine::ComponentFactory::RegisterComponentOfType("PLATFORM_MOVER", []() { return std::make_shared<ComponentPlatformMove>(); });
+	MyEngine::ComponentFactory::RegisterComponentOfType("SPLINE", []() { return std::make_shared<ComponentSpline>(); });
+	MyEngine::ComponentFactory::RegisterComponentOfType("WAVE_SPAWNER", []() { return std::make_shared<WaveSpawnerComponent>(); });
+	
 	engine.Init("data/scene.json");
 }
