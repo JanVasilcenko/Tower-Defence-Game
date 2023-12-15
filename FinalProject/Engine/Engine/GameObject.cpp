@@ -14,6 +14,7 @@
 namespace MyEngine {
 	// public API
 	void GameObject::Init(rapidjson::Value& data) {
+
 		auto engine = Engine::GetInstance();
 
 		_name = data["name"].GetString();
@@ -37,6 +38,8 @@ namespace MyEngine {
 	}
 
 	void GameObject::Update(float deltaTime) {
+
+
 		for (auto& component : _components)
 			component->Update(deltaTime);
 
