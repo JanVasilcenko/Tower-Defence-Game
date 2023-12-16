@@ -4,6 +4,7 @@
 #include "Engine/GameObject.h"
 #include "Engine/Components/ComponentRendererSprite.h"
 #include "RouteFinder.h"
+#include "Engine/EventManager.h"
 
 #include "SDL.h"
 
@@ -68,8 +69,20 @@ namespace MyEngine {
 
 		for (int i = 0; i < 14; i++)
 		{
-			LevelLayoutComponent::GetWayPoints();
+			std::vector<glm::dvec3> waypoints = LevelLayoutComponent::GetWayPoints();
+			std::vector<glm::vec2> vec2Waypoints;
+
+			for (const auto& waypoint : waypoints) {
+				// Convert dvec3 to vec2 by keeping the x and y components
+				glm::vec2 vec2Point = glm::vec2(waypoint.x, waypoint.y);
+				vec2Waypoints.push_back(vec2Point);
+			}
 		}
+
+		EventManager::EventData eventData;
+		eventData.routes = m_routeWorldPoints;
+		EventManager& eventManager = EventManager::getInstance();
+		eventManager.triggerEvent("WaypointsCreated", eventData);
 	}
 
 	void LevelLayoutComponent::ReadLayout(rapidjson::Value& jsonArray)

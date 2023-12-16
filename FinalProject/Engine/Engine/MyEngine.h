@@ -39,6 +39,10 @@ namespace MyEngine {
 		void DestroyGameObjects();
 		void Render();
 
+		void AddToSpriteBatch(const sre::Sprite& sprite);
+
+		bool CompareSprites(sre::Sprite s1, sre::Sprite s2);
+
 		float GetFPS() const { return 1.0 / time_elapsed.count(); }
 		float GetTimeElapsedMs() const { return 1000 * time_elapsed.count(); }
 		float GetTimeComputationMs() const { return 1000 * time_computation.count(); }
@@ -78,6 +82,7 @@ namespace MyEngine {
 		// rendering
 		sre::SDLRenderer _renderer;
 		sre::Camera _camera;
+		std::list<sre::Sprite> sprites;
 
 		// physics
 		b2World* _b2World;
