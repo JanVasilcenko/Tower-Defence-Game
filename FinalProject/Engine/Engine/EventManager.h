@@ -7,8 +7,8 @@
 class EventManager {
 public:
     struct EventData {
-        std::vector<glm::vec2> vectors;
         std::vector<std::vector<glm::dvec3>> routes;
+        int coinsToDrop;
     };
 
     using Listener = std::function<void(const EventData&)>;

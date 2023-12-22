@@ -33,10 +33,11 @@ private:
 	float speed = 0.8f;
 	int hp = 1;
 	std::string minionType;
+	int coinsToDrop = 0;
 
 public:
 	virtual void Update(float) override;
-	void SetupEnemy(std::string& enemyType, int health, float speed);
+	void SetupEnemy(std::string& enemyType, int health, float speed, int coinsToDrop);
 	void MoveTowards(const glm::vec2& target, float deltaTime);
 	void SetAnimation(Direction direction);
 	void UpdateAnimation(float deltaTime);

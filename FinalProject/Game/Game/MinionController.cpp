@@ -5,10 +5,11 @@
 #include "Engine/MyEngine.h"
 #include "Engine/EventManager.h"
 
-void MinionController::SetupEnemy(std::string& enemyType, int health, float speed) {
+void MinionController::SetupEnemy(std::string& enemyType, int health, float speed, int coinsToDrop) {
 	minionType = enemyType;
 	this->speed = speed;
 	this->hp = health;
+	this->coinsToDrop = coinsToDrop;
 
 	auto gameObject = GetGameObject().lock();
 	auto sharedSpriteRenderer = gameObject->CreateComponent<ComponentRendererSprite>().lock();
@@ -143,6 +144,7 @@ void MinionController::Die() {
 
 	EventManager::EventData eventData;
 	EventManager& eventManager = EventManager::getInstance();
+	eventData.coinsToDrop = coinsToDrop;
 	eventManager.triggerEvent("MinionDied", eventData);
 
 	SetDeathAnimationFrame(currentFrame);

@@ -21,6 +21,10 @@ void WaveSpawnerComponent::Init(rapidjson::Value& serializedData) {
 		StartSpawner(data.routes);
 	});
 
+	if (serializedData.HasMember("waitTimeBetweenWaves")) {
+		waveDelayDuration = serializedData["waitTimeBetweenWaves"].GetFloat();
+	}
+
 	DeserializeWaves(serializedData);
 	timeSinceLastSpawn = 0.0f;
 }
@@ -55,7 +59,7 @@ void WaveSpawnerComponent::SpawnEnemies(float deltaTime) {
 	timeSinceLastSpawn += deltaTime;
 
 	if (enemiesSpawnedInCurrentWave < currentWave.enemyCount && timeSinceLastSpawn >= currentWave.spawnInterval) {
-		SpawnEnemy(currentWave.enemyType, currentWave.health, currentWave.speed);
+		SpawnEnemy(currentWave.enemyType, currentWave.health, currentWave.speed, currentWave.coinsToDropPerMinion);
 		timeSinceLastSpawn = 0.0f;
 		enemiesSpawnedInCurrentWave++;
 	}
@@ -99,6 +103,10 @@ void WaveSpawnerComponent::DeserializeWaves(rapidjson::Value& serializedData) {
 				newWave.speed = singleWavedata["speed"].GetFloat();
 			}
 
+			if (singleWavedata.HasMember("coinsPerMinion")) {
+				newWave.coinsToDropPerMinion = singleWavedata["coinsPerMinion"].GetInt();
+			}
+
 			waves.push_back(newWave);
 		}
 	}
@@ -113,10 +121,10 @@ void WaveSpawnerComponent::MinionDied() {
 	aliveMinions--;
 }
 
-void WaveSpawnerComponent::SpawnEnemy(std::string& enemyType, int& enemyHealth, float& enemySpeed) {
+void WaveSpawnerComponent::SpawnEnemy(std::string& enemyType, int& enemyHealth, float& enemySpeed, int& coinsToDrop) {
 	std::pair<std::shared_ptr<MyEngine::GameObject>, std::vector<glm::dvec3>> result = CreateMinionGameObject(enemyType);
 	ConfigureMinionPhysics(result.first);
-	InitializeMinionController(result.first, enemyType, enemyHealth, enemySpeed, result.second);
+	InitializeMinionController(result.first, enemyType, enemyHealth, enemySpeed, coinsToDrop, result.second);
 
 	aliveMinions++;
 }
@@ -138,9 +146,9 @@ void WaveSpawnerComponent::ConfigureMinionPhysics(std::shared_ptr<MyEngine::Game
 	physicsBody->setGravityScale(0);
 }
 
-void WaveSpawnerComponent::InitializeMinionController(const std::shared_ptr<MyEngine::GameObject>& minionGameObject, std::string& minionType, int minionHealth, float minionSpeed, std::vector<glm::dvec3>& randomPath) {
+void WaveSpawnerComponent::InitializeMinionController(const std::shared_ptr<MyEngine::GameObject>& minionGameObject, std::string& minionType, int minionHealth, float minionSpeed, int coinsToDrop, std::vector<glm::dvec3>& randomPath) {
 	auto minionController = minionGameObject->CreateComponent<MinionController>().lock();
-	minionController->SetupEnemy(minionType, minionHealth, minionSpeed);
+	minionController->SetupEnemy(minionType, minionHealth, minionSpeed, coinsToDrop);
 	minionController->SetWaypoints(randomPath);
 }
 

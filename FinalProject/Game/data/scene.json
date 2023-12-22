@@ -19,34 +19,39 @@
           {
             "typeId": "WAVE_SPAWNER",
             "serializedData": {
+	      "waitTimeBetweenWaves": 30,
               "waves": [
                 {
                   "enemyType": "Wolf",
                   "enemyCount": 2,
                   "spawnInterval": 2.0,
                   "health": 1,
-                  "speed": 0.7
+                  "speed": 0.7,
+		  "coinsPerMinion": 1
                 },
                 {
                   "enemyType": "Orc",
                   "enemyCount": 2,
                   "spawnInterval": 2.0,
                   "health": 1,
-                  "speed": 0.7
+                  "speed": 0.7,
+		  "coinsPerMinion": 1
                 },
                 {
                   "enemyType": "Fly",
                   "enemyCount": 2,
                   "spawnInterval": 2.0,
                   "health": 1,
-                  "speed": 0.7
+                  "speed": 0.7,
+		  "coinsPerMinion": 1
                 },
                 {
                   "enemyType": "Slime",
                   "enemyCount": 2,
                   "spawnInterval": 2.0,
                   "health": 1,
-                  "speed": 0.7
+                  "speed": 0.7,
+		  "coinsPerMinion": 1
                 }
               ]
             }
