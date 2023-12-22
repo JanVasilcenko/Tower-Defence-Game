@@ -5,11 +5,16 @@
 #include "Engine/MyEngine.h"
 #include "Engine/EventManager.h"
 
-void MinionController::SetupEnemy(std::string& enemyType, int health, float speed, int coinsToDrop) {
+void MinionController::SetupEnemy(std::string& enemyType, int health, float speed, int coinsToDrop, int minionAttack) {
+	listenerID = EventManager::getInstance().startListening("GameOver", [this](const EventManager::EventData& data) {
+		Die();
+	});
+
 	minionType = enemyType;
 	this->speed = speed;
 	this->hp = health;
 	this->coinsToDrop = coinsToDrop;
+	this->attack = minionAttack;
 
 	auto gameObject = GetGameObject().lock();
 	auto sharedSpriteRenderer = gameObject->CreateComponent<ComponentRendererSprite>().lock();
@@ -57,6 +62,7 @@ void MinionController::Update(float deltaTime) {
 		if (currentWaypointIndex == waypoints.size() - 1) {
 			hasReachedFinalWaypoint = true;
 			StopMovement();
+			MinionPassed();
 			return;
 		}
 		currentWaypointIndex++;
@@ -74,7 +80,6 @@ void MinionController::SetAnimation(Direction direction) {
 void MinionController::KeyEvent(SDL_Event& event) {
 	if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_SPACE)
 		Die();
-
 }
 
 void MinionController::UpdateAnimation(float deltaTime) {
@@ -85,6 +90,7 @@ void MinionController::UpdateAnimation(float deltaTime) {
 			currentFrame++;
 
 			if (currentFrame >= 6) {
+				EventManager::getInstance().stopListening("GameOver", listenerID);
 				auto engine = MyEngine::Engine::GetInstance();
 				engine->DestroyGameObject(GetGameObject().lock().get());
 				return;
@@ -128,6 +134,19 @@ void MinionController::StopMovement() {
 	if (physics) {
 		physics->setLinearVelocity(glm::vec2(0, 0));
 	}
+}
+
+void MinionController::MinionPassed() {
+	EventManager::EventData eventData;
+	EventManager& eventManager = EventManager::getInstance();
+	eventData.coinsToDrop = coinsToDrop;
+	eventData.minionDamage = attack;
+	eventManager.triggerEvent("MinionDied", eventData);
+	eventManager.triggerEvent("MinionPassed", eventData);
+
+	EventManager::getInstance().stopListening("GameOver", listenerID);
+	auto engine = MyEngine::Engine::GetInstance();
+	engine->DestroyGameObject(GetGameObject().lock().get());
 }
 
 void MinionController::SetWaypoints(const std::vector<glm::dvec3>& newWaypoints) {
