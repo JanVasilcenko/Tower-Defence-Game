@@ -13,6 +13,10 @@
 void WaveSpawnerComponent::Init(rapidjson::Value& serializedData) {
 	EventManager& eventManager = EventManager::getInstance();
 
+	eventManager.startListening("MinionDied", [this](const EventManager::EventData& data) {
+		MinionDied();
+	});
+
 	eventManager.startListening("WaypointsCreated", [this](const EventManager::EventData& data) {
 		StartSpawner(data.routes);
 	});
@@ -57,8 +61,15 @@ void WaveSpawnerComponent::StartSpawner(std::vector<std::vector<glm::dvec3>> way
 	isStarted = true;
 }
 
+void WaveSpawnerComponent::MinionDied() {
+	aliveMinions--;
+}
+
 void WaveSpawnerComponent::Update(float deltaTime) {
+
 	if (currentWaveIndex >= waves.size() || !isStarted) return;
+
+	Wave& currentWave = waves[currentWaveIndex];
 
 	if (waitingForNextWave) {
 		waveDelayTimer += deltaTime;
@@ -70,18 +81,17 @@ void WaveSpawnerComponent::Update(float deltaTime) {
 		return;
 	}
 
-	Wave& currentWave = waves[currentWaveIndex];
 	timeSinceLastSpawn += deltaTime;
 
 	if (enemiesSpawnedInCurrentWave < currentWave.enemyCount && timeSinceLastSpawn >= currentWave.spawnInterval) {
 		SpawnEnemy(currentWave.enemyType, currentWave.health, currentWave.speed);
 		timeSinceLastSpawn = 0.0f;
 		enemiesSpawnedInCurrentWave++;
+	}
 
-		if (enemiesSpawnedInCurrentWave >= currentWave.enemyCount) {
-			waitingForNextWave = true;
-			waveDelayTimer = 0.0f;
-		}
+	if (aliveMinions == 0 && enemiesSpawnedInCurrentWave == currentWave.enemyCount) {
+		waitingForNextWave = true;
+		waveDelayTimer = 0.0f;
 	}
 }
 
@@ -98,6 +108,8 @@ void WaveSpawnerComponent::SpawnEnemy(std::string& enemyType, int& enemyHealth, 
 	auto enemyController = enemyGameobject->CreateComponent<MinionController>().lock();
 	enemyController->SetupEnemy(enemyType, enemyHealth, enemySpeed);
 	enemyController->SetWaypoints(randomPath);
+
+	aliveMinions++;
 }
 
 std::string WaveSpawnerComponent::GenerateRandomName(const std::string& baseName) {
@@ -125,9 +137,36 @@ std::vector<glm::dvec3> WaveSpawnerComponent::SelectRandomPath() {
 void WaveSpawnerComponent::KeyEvent(SDL_Event& event) {
 	if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_e && waitingForNextWave)
 	{
-		currentWaveIndex++;
 		enemiesSpawnedInCurrentWave = 0;
 		waitingForNextWave = false;
 		waveDelayTimer = 0.0f;
 	}
+}
+
+void WaveSpawnerComponent::RenderGUI() {
+	bool open = true;
+
+	ImGui::SetNextWindowPos(ImVec2(500, 000));
+	ImGui::SetNextWindowSize(ImVec2(500, 20));
+	ImGui::SetNextWindowBgAlpha(0.0f);
+
+	ImGui::Begin("#TestLabel", &open,
+		ImGuiWindowFlags_NoTitleBar |
+		ImGuiWindowFlags_NoResize |
+		ImGuiWindowFlags_NoMove |
+		ImGuiWindowFlags_NoScrollbar |
+		ImGuiWindowFlags_NoSavedSettings |
+		ImGuiWindowFlags_NoInputs);
+
+	std::string displayText = "Next wave: ";
+	if (waitingForNextWave) {
+		int remainingTime = static_cast<int>(waveDelayDuration - waveDelayTimer);
+		displayText += std::to_string(remainingTime) + "s";
+	}
+	else {
+		displayText += "~";
+	}
+
+	ImGui::Text(displayText.c_str());
+	ImGui::End();
 }

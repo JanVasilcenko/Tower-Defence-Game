@@ -140,12 +140,10 @@ namespace MyEngine {
 
 		sprites.clear();
 
-		static sre::Inspector profiler;
+		if (auto root = _root.lock())
+			root->RenderGUI();
 
-		if (_showDebugWindow) {
-			profiler.update();
-			profiler.gui(false);
-		}
+		static sre::Inspector profiler;
 
 		if (_showDebugPhysics) {
 			_b2World->DrawDebugData();

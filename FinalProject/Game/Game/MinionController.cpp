@@ -3,6 +3,7 @@
 #include "Engine/Components/ComponentRendererSprite.h"
 #include "Engine/Components/ComponentPhysicsBody.h"
 #include "Engine/MyEngine.h"
+#include "Engine/EventManager.h"
 
 void MinionController::SetupEnemy(std::string& enemyType, int& health, float& speed) {
 	minionType = enemyType;
@@ -139,6 +140,10 @@ void MinionController::Die() {
 	StopMovement();
 	currentFrame = 0;
 	frameTimer = 0.0f;
+
+	EventManager::EventData eventData;
+	EventManager& eventManager = EventManager::getInstance();
+	eventManager.triggerEvent("MinionDied", eventData);
 
 	SetDeathAnimationFrame(currentFrame);
 }
