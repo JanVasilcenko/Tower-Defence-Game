@@ -21,6 +21,56 @@ void WaveSpawnerComponent::Init(rapidjson::Value& serializedData) {
 		StartSpawner(data.routes);
 	});
 
+	DeserializeWaves(serializedData);
+	timeSinceLastSpawn = 0.0f;
+}
+
+void WaveSpawnerComponent::Update(float deltaTime) {
+
+	if (currentWaveIndex >= waves.size() || !isStarted) return;
+
+	Wave& currentWave = waves[currentWaveIndex];
+
+	if (waitingForNextWave) {
+		HandleWaveDelay(deltaTime);
+		return;
+	}
+
+	SpawnEnemies(deltaTime);
+	CheckWaveCompletion();
+}
+
+void WaveSpawnerComponent::CheckWaveCompletion() {
+	Wave& currentWave = waves[currentWaveIndex];
+
+	if (aliveMinions == 0 && enemiesSpawnedInCurrentWave == currentWave.enemyCount) {
+		currentWaveIndex++;
+		waitingForNextWave = true;
+		waveDelayTimer = 0.0f;
+	}
+}
+
+void WaveSpawnerComponent::SpawnEnemies(float deltaTime) {
+	Wave& currentWave = waves[currentWaveIndex];
+	timeSinceLastSpawn += deltaTime;
+
+	if (enemiesSpawnedInCurrentWave < currentWave.enemyCount && timeSinceLastSpawn >= currentWave.spawnInterval) {
+		SpawnEnemy(currentWave.enemyType, currentWave.health, currentWave.speed);
+		timeSinceLastSpawn = 0.0f;
+		enemiesSpawnedInCurrentWave++;
+	}
+}
+
+void WaveSpawnerComponent::HandleWaveDelay(float deltaTime) {
+	waveDelayTimer += deltaTime;
+	if (waveDelayTimer < waveDelayDuration) return;
+
+	enemiesSpawnedInCurrentWave = 0;
+	waitingForNextWave = false;
+	waveDelayTimer = 0.0f;
+}
+
+void WaveSpawnerComponent::DeserializeWaves(rapidjson::Value& serializedData) {
 	if (serializedData.HasMember("waves") && serializedData["waves"].IsArray()) {
 		const auto& rawWavesData = serializedData["waves"];
 
@@ -52,8 +102,6 @@ void WaveSpawnerComponent::Init(rapidjson::Value& serializedData) {
 			waves.push_back(newWave);
 		}
 	}
-
-	timeSinceLastSpawn = 0.0f;
 }
 
 void WaveSpawnerComponent::StartSpawner(std::vector<std::vector<glm::dvec3>> waypoints) {
@@ -65,51 +113,35 @@ void WaveSpawnerComponent::MinionDied() {
 	aliveMinions--;
 }
 
-void WaveSpawnerComponent::Update(float deltaTime) {
-
-	if (currentWaveIndex >= waves.size() || !isStarted) return;
-
-	Wave& currentWave = waves[currentWaveIndex];
-
-	if (waitingForNextWave) {
-		waveDelayTimer += deltaTime;
-		if (waveDelayTimer >= waveDelayDuration) {
-			currentWaveIndex++;
-			enemiesSpawnedInCurrentWave = 0;
-			waitingForNextWave = false;
-		}
-		return;
-	}
-
-	timeSinceLastSpawn += deltaTime;
-
-	if (enemiesSpawnedInCurrentWave < currentWave.enemyCount && timeSinceLastSpawn >= currentWave.spawnInterval) {
-		SpawnEnemy(currentWave.enemyType, currentWave.health, currentWave.speed);
-		timeSinceLastSpawn = 0.0f;
-		enemiesSpawnedInCurrentWave++;
-	}
-
-	if (aliveMinions == 0 && enemiesSpawnedInCurrentWave == currentWave.enemyCount) {
-		waitingForNextWave = true;
-		waveDelayTimer = 0.0f;
-	}
-}
-
 void WaveSpawnerComponent::SpawnEnemy(std::string& enemyType, int& enemyHealth, float& enemySpeed) {
-	auto engine = MyEngine::Engine::GetInstance();
-	auto enemyGameobject = engine->CreateGameObject(GenerateRandomName(enemyType), this->GetGameObject()).lock();
-	std::vector<glm::dvec3> randomPath = SelectRandomPath();
-	this->spawnPoint = glm::vec3(randomPath.front().x - 1, randomPath.front().y, 0); //Offset by 1
-	enemyGameobject->SetPosition(spawnPoint);
-
-	auto physicsBody = enemyGameobject->CreateComponent<ComponentPhysicsBody>().lock();
-	physicsBody->CreateBody(static_cast<b2BodyType>(1), true, {10,10});
-
-	auto enemyController = enemyGameobject->CreateComponent<MinionController>().lock();
-	enemyController->SetupEnemy(enemyType, enemyHealth, enemySpeed);
-	enemyController->SetWaypoints(randomPath);
+	std::pair<std::shared_ptr<MyEngine::GameObject>, std::vector<glm::dvec3>> result = CreateMinionGameObject(enemyType);
+	ConfigureMinionPhysics(result.first);
+	InitializeMinionController(result.first, enemyType, enemyHealth, enemySpeed, result.second);
 
 	aliveMinions++;
+}
+
+std::pair<std::shared_ptr<MyEngine::GameObject>, std::vector<glm::dvec3>> WaveSpawnerComponent::CreateMinionGameObject(const std::string& minionType) {
+	auto engine = MyEngine::Engine::GetInstance();
+	auto minionGameObject = engine->CreateGameObject(GenerateRandomName(minionType), this->GetGameObject()).lock();
+
+	auto randomPath = SelectRandomPath();
+	spawnPoint = glm::vec3(randomPath.front().x - 1, randomPath.front().y, 0);  // Offset by 1
+	minionGameObject->SetPosition(spawnPoint);
+
+	return { minionGameObject, randomPath };
+}
+
+void WaveSpawnerComponent::ConfigureMinionPhysics(std::shared_ptr<MyEngine::GameObject>& minionGameObject) {
+	auto physicsBody = minionGameObject->CreateComponent<ComponentPhysicsBody>().lock();
+	physicsBody->CreateBody(static_cast<b2BodyType>(2), true, { 10, 10 });
+	physicsBody->setGravityScale(0);
+}
+
+void WaveSpawnerComponent::InitializeMinionController(const std::shared_ptr<MyEngine::GameObject>& minionGameObject, std::string& minionType, int minionHealth, float minionSpeed, std::vector<glm::dvec3>& randomPath) {
+	auto minionController = minionGameObject->CreateComponent<MinionController>().lock();
+	minionController->SetupEnemy(minionType, minionHealth, minionSpeed);
+	minionController->SetWaypoints(randomPath);
 }
 
 std::string WaveSpawnerComponent::GenerateRandomName(const std::string& baseName) {

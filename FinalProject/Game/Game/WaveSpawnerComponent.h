@@ -5,6 +5,10 @@
 class WaveSpawnerComponent : public MyEngine::Component {
 public:
 	void Init(rapidjson::Value& serializedData) override;
+	void DeserializeWaves(rapidjson::Value& serializedData);
+	void HandleWaveDelay(float deltaTime);
+	void SpawnEnemies(float deltaTime);
+	void CheckWaveCompletion();
 	void RenderGUI() override;
 	void Update(float deltaTime) override;
 	void SpawnEnemy(std::string& enemyType, int& enemyHealth, float& enemySpeed);
@@ -12,6 +16,9 @@ public:
 	void KeyEvent(SDL_Event& event);
 	void StartSpawner(std::vector<std::vector<glm::dvec3>> waypoints);
 	std::vector<glm::dvec3> SelectRandomPath();
+	std::pair<std::shared_ptr<MyEngine::GameObject>, std::vector<glm::dvec3>> CreateMinionGameObject(const std::string& minionType);
+	void ConfigureMinionPhysics(std::shared_ptr<MyEngine::GameObject>& minionGameObject);
+	void InitializeMinionController(const std::shared_ptr<MyEngine::GameObject>& minionGameObject, std::string& minionType, int minionHealth, float minionSpeed, std::vector<glm::dvec3>& randomPath);
 	void MinionDied();
 
 	struct Wave {

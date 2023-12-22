@@ -5,7 +5,7 @@
 #include "Engine/MyEngine.h"
 #include "Engine/EventManager.h"
 
-void MinionController::SetupEnemy(std::string& enemyType, int& health, float& speed) {
+void MinionController::SetupEnemy(std::string& enemyType, int health, float speed) {
 	minionType = enemyType;
 	this->speed = speed;
 	this->hp = health;
@@ -171,6 +171,8 @@ void MinionController::SetDeathAnimationFrame(int frameNumber) {
 }
 
 void MinionController::OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) {
+	if (isDead) return;
+
 	//TODO detection of projectile and subtract hp
 
 	//TODO detection of end of the road -> player loses points
