@@ -2,6 +2,7 @@
 
 #include <random>
 #include <fstream>
+#include <algorithm>
 
 #include "sre/RenderPass.hpp"
 #include <sre/Inspector.hpp>
@@ -109,6 +110,10 @@ namespace MyEngine {
 		}
 	}
 
+	bool CompareSprites(sre::Sprite s1, sre::Sprite s2) {
+		return s1.getOrderInBatch() < s2.getOrderInBatch();
+	}
+
 	void Engine::DestroyGameObjects() {
 		// INCREDIBLY ineffient way to destroy gameObjects
 		for (auto gameObject : _toBeDestroyed)
@@ -126,6 +131,15 @@ namespace MyEngine {
 		if (auto root = _root.lock())
 			root->Render(renderPass);
 
+		auto builder = sre::SpriteBatch::create();
+		for (const auto & sprite : sprites) {
+			builder.addSprite(sprite);
+		}
+		auto batch = builder.build();
+		renderPass.draw(batch);
+
+		sprites.clear();
+
 		static sre::Inspector profiler;
 
 		if (_showDebugWindow) {
@@ -138,6 +152,14 @@ namespace MyEngine {
 			renderPass.drawLines(_b2DebugDraw.getLines());
 			_b2DebugDraw.clear();
 		}
+	}
+
+	void Engine::AddToSpriteBatch(const sre::Sprite& sprite) {
+		auto it = std::find_if(sprites.begin(), sprites.end(), [&sprite](const sre::Sprite& existingSprite) {
+			return sprite.getOrderInBatch() < existingSprite.getOrderInBatch();
+			});
+
+		sprites.insert(it, sprite);
 	}
 
 	void Engine::RegisterPhysicsComponent(ComponentPhysicsBody* body) {

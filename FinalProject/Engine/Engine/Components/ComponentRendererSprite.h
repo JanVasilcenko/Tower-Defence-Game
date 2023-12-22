@@ -16,7 +16,7 @@ public:
 	virtual void Render(sre::RenderPass& renderPass) override;
 
 	void SetSprite(std::string idAtlas, std::string idSprite);
-	void SetSprite(std::string idAtlas, std::string idSprite, bool flipped);
+	void SetSprite(std::string idAtlas, std::string idSprite, bool flipped, int spriteOrder);
 	sre::Sprite* GetSprite() { return &_sprite; }
 	void SetSpritePosition(glm::vec2& position);
 	void SetScale(glm::vec2 scale);

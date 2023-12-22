@@ -12,10 +12,10 @@ void ComponentRendererSprite::Init(rapidjson::Value& serializedData) {
 }
 
 void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprite) {
-	SetSprite(idAtlas, idSprite, false);
+	SetSprite(idAtlas, idSprite, false, 0);
 }
 
-void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprite, bool flipped)
+void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprite, bool flipped, int spriteOrder)
 {
 	if (idAtlas == "SINGLE") {
 		auto tex = sre::Texture::create().withFile("data/" + idSprite + ".png")
@@ -27,6 +27,7 @@ void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprit
 	}
 	_atlas = MyEngine::ResourceManager::GetAtlas(idAtlas);
 	_sprite = _atlas->get(idSprite);
+	_sprite.setOrderInBatch(spriteOrder);
 	_sprite.setFlip({ flipped, false });
 }
 
@@ -36,15 +37,19 @@ void ComponentRendererSprite::SetScale(glm::vec2 scale)
 }
 
 void ComponentRendererSprite::Render(sre::RenderPass& renderPass) {
+	auto engine = MyEngine::Engine::GetInstance();
 	auto gameObject = GetGameObject().lock();
 	if (!gameObject)
 		return;
 
+	_sprite.setPosition(gameObject->GetPosition());
+	engine->AddToSpriteBatch(_sprite);
+
 	// TODO cache builder at engine level and call draw() one time at the end of render calls
-	auto builder = sre::SpriteBatch::create();
+	/*auto builder = sre::SpriteBatch::create();
 	builder.addSprite(_sprite);
 	auto batch = builder.build();
-	renderPass.draw(batch, gameObject->transform);
+	renderPass.draw(batch, gameObject->transform);*/
 }
 
 void ComponentRendererSprite::SetSpritePosition(glm::vec2& pivot) {

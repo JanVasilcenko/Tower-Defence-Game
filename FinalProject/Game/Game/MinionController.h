@@ -10,7 +10,7 @@ private:
 	std::shared_ptr<ComponentRendererSprite> spriteRenderer;
 
 	//Navigation
-	std::vector<glm::vec2> waypoints;
+	std::vector<glm::dvec3> waypoints;
 	int currentWaypointIndex = 0;
 	bool hasReachedFinalWaypoint = false;
 
@@ -39,7 +39,7 @@ public:
 	void SetAnimation(Direction direction);
 	void UpdateAnimation(float deltaTime);
 	void StopMovement();
-	void SetWaypoints(const std::vector<glm::vec2>& newWaypoints);
+	void SetWaypoints(const std::vector<glm::dvec3>& newWaypoints);
 	void OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) override;
 	void SetDeathAnimationFrame(int frameNumber);
 	void KeyEvent(SDL_Event& event);

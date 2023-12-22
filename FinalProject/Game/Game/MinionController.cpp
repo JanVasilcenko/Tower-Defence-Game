@@ -116,7 +116,8 @@ void MinionController::UpdateAnimation(float deltaTime) {
 			break;
 		}
 
-		spriteRenderer->SetSprite("enemy", frameName, flip);
+		glm::vec3 position3D = GetGameObject().lock()->GetPosition();
+		spriteRenderer->SetSprite("enemy", frameName, flip, 1);
 	}
 }
 
@@ -127,7 +128,7 @@ void MinionController::StopMovement() {
 	}
 }
 
-void MinionController::SetWaypoints(const std::vector<glm::vec2>& newWaypoints) {
+void MinionController::SetWaypoints(const std::vector<glm::dvec3>& newWaypoints) {
 	waypoints = newWaypoints;
 	currentWaypointIndex = 0;
 	hasReachedFinalWaypoint = false;
@@ -161,7 +162,7 @@ void MinionController::SetDeathAnimationFrame(int frameNumber) {
 		break;
 	}
 
-	spriteRenderer->SetSprite("enemy", frameName, flip);
+	spriteRenderer->SetSprite("enemy", frameName, flip, 1);
 }
 
 void MinionController::OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) {

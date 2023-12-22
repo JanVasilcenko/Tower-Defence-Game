@@ -5,11 +5,18 @@
 #include "Engine/Components/ComponentRendererSprite.h"
 #include "Engine/Components/ComponentPhysicsBody.h"
 #include "Engine/Components/ComponentRendererSprite.h"
+#include "Engine/EventManager.h"
 
 #include <chrono>
 #include <random>
 
 void WaveSpawnerComponent::Init(rapidjson::Value& serializedData) {
+	EventManager& eventManager = EventManager::getInstance();
+
+	eventManager.startListening("WaypointsCreated", [this](const EventManager::EventData& data) {
+		StartSpawner(data.routes);
+	});
+
 	if (serializedData.HasMember("waves") && serializedData["waves"].IsArray()) {
 		const auto& rawWavesData = serializedData["waves"];
 
@@ -43,16 +50,15 @@ void WaveSpawnerComponent::Init(rapidjson::Value& serializedData) {
 	}
 
 	timeSinceLastSpawn = 0.0f;
+}
 
-	waypoints.push_back(glm::vec2(-100, 100));
-	waypoints.push_back(glm::vec2(-100, 400));
-	waypoints.push_back(glm::vec2(500, 400));
-	waypoints.push_back(glm::vec2(500, 500));
-	waypoints.push_back(glm::vec2(-300, 500));
+void WaveSpawnerComponent::StartSpawner(std::vector<std::vector<glm::dvec3>> waypoints) {
+	this->waypoints = waypoints;
+	isStarted = true;
 }
 
 void WaveSpawnerComponent::Update(float deltaTime) {
-	if (currentWaveIndex >= waves.size()) return;
+	if (currentWaveIndex >= waves.size() || !isStarted) return;
 
 	if (waitingForNextWave) {
 		waveDelayTimer += deltaTime;
@@ -82,6 +88,8 @@ void WaveSpawnerComponent::Update(float deltaTime) {
 void WaveSpawnerComponent::SpawnEnemy(std::string& enemyType, int& enemyHealth, float& enemySpeed) {
 	auto engine = MyEngine::Engine::GetInstance();
 	auto enemyGameobject = engine->CreateGameObject(GenerateRandomName(enemyType), this->GetGameObject()).lock();
+	std::vector<glm::dvec3> randomPath = SelectRandomPath();
+	this->spawnPoint = glm::vec3(randomPath.front().x - 1, randomPath.front().y, 0); //Offset by 1
 	enemyGameobject->SetPosition(spawnPoint);
 
 	auto physicsBody = enemyGameobject->CreateComponent<ComponentPhysicsBody>().lock();
@@ -89,7 +97,7 @@ void WaveSpawnerComponent::SpawnEnemy(std::string& enemyType, int& enemyHealth, 
 
 	auto enemyController = enemyGameobject->CreateComponent<MinionController>().lock();
 	enemyController->SetupEnemy(enemyType, enemyHealth, enemySpeed);
-	enemyController->SetWaypoints(waypoints);
+	enemyController->SetWaypoints(randomPath);
 }
 
 std::string WaveSpawnerComponent::GenerateRandomName(const std::string& baseName) {
@@ -103,6 +111,15 @@ std::string WaveSpawnerComponent::GenerateRandomName(const std::string& baseName
 
 	// Combine the base name, time, and random number
 	return baseName + "_" + std::to_string(millis) + "_" + std::to_string(randomNum);
+}
+
+std::vector<glm::dvec3> WaveSpawnerComponent::SelectRandomPath() {
+	if (waypoints.empty()) return std::vector<glm::dvec3>();
+
+	std::random_device rd;
+	std::mt19937 mt(rd());
+	std::uniform_int_distribution<size_t> dist(0, waypoints.size() - 1);
+	return waypoints[dist(mt)];
 }
 
 void WaveSpawnerComponent::KeyEvent(SDL_Event& event) {
