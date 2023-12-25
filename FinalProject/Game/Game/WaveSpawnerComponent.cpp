@@ -6,6 +6,7 @@
 #include "Engine/Components/ComponentPhysicsBody.h"
 #include "Engine/Components/ComponentRendererSprite.h"
 #include "Engine/EventManager.h"
+#include "rapidjson/filereadstream.h"
 
 #include <chrono>
 #include <random>
@@ -33,13 +34,27 @@ void WaveSpawnerComponent::Init(rapidjson::Value& serializedData) {
 		waveDelayDuration = serializedData["waitTimeBetweenWaves"].GetFloat();
 	}
 
-	DeserializeWaves(serializedData);
+	if (serializedData.HasMember("dynamicallyGeneratedWaves")) {
+		dynamicWaveGeneration = serializedData["dynamicallyGeneratedWaves"].GetBool();
+	}
+
+	if (!dynamicWaveGeneration) {
+		DeserializeWaves(serializedData);
+	}
+	else {
+		DeserializeTemplateWaves();
+	}
+
 	timeSinceLastSpawn = 0.0f;
 }
 
 void WaveSpawnerComponent::Update(float deltaTime) {
 
-	if (!isGameActive || currentWaveIndex >= waves.size() || !isStarted) return;
+	if (!isGameActive || !isStarted) return;
+
+	if (dynamicWaveGeneration && currentWaveIndex >= waves.size()) {
+		GenerateNewWave();
+	}
 
 	Wave& currentWave = waves[currentWaveIndex];
 
@@ -50,6 +65,37 @@ void WaveSpawnerComponent::Update(float deltaTime) {
 
 	SpawnEnemies(deltaTime);
 	CheckWaveCompletion();
+}
+
+void WaveSpawnerComponent::GenerateNewWave() {
+	static std::random_device rd;
+	static std::mt19937 rng(rd());
+
+	std::uniform_int_distribution<size_t> templateDist(0, wavesTemplates.size() - 1);
+	const Wave& selectedTemplate = wavesTemplates[templateDist(rng)];
+
+	Wave newWave;
+
+	newWave.enemyType = selectedTemplate.enemyType;
+
+	const int maxEnemyCount = 50;
+	newWave.enemyCount = std::min(selectedTemplate.enemyCount + currentWaveIndex, maxEnemyCount);
+
+	newWave.spawnInterval = selectedTemplate.spawnInterval;
+
+	float healthScalingFactor = 1.0f + 0.10f * currentWaveIndex;
+	newWave.health = static_cast<int>(selectedTemplate.health * healthScalingFactor);
+
+	float speedScalingFactor = 1.0f + 0.05f * currentWaveIndex;
+	newWave.speed = std::min(selectedTemplate.speed * speedScalingFactor, 1.0f);
+
+	float coinsScalingFactor = 1.0f + 0.20f * currentWaveIndex;
+	newWave.coinsToDropPerMinion = static_cast<int>(selectedTemplate.coinsToDropPerMinion * coinsScalingFactor);
+
+	float attackScalingFactor = 1.0f + 0.05f * currentWaveIndex;
+	newWave.minionAttack = static_cast<int>(selectedTemplate.minionAttack * attackScalingFactor);
+
+	waves.push_back(newWave);
 }
 
 void WaveSpawnerComponent::CheckWaveCompletion() {
@@ -236,4 +282,49 @@ void WaveSpawnerComponent::RenderGUI() {
 
 	ImGui::Text(displayText.c_str());
 	ImGui::End();
+}
+
+void WaveSpawnerComponent::DeserializeTemplateWaves() {
+	FILE* fp = fopen("data/wave_templates.json", "rb");
+
+	char readBuffer[65536];
+	rapidjson::FileReadStream is(fp, readBuffer, sizeof(readBuffer));
+
+	rapidjson::Document doc;
+	doc.ParseStream(is);
+	fclose(fp);
+
+	const auto& templates = doc["waveTemplates"];
+	for (const auto& templateObj : templates.GetArray()) {
+		Wave newWave;
+		if (templateObj.HasMember("enemyType")) {
+			newWave.enemyType = templateObj["enemyType"].GetString();
+		}
+
+		if (templateObj.HasMember("enemyCount")) {
+			newWave.enemyCount = templateObj["enemyCount"].GetInt();
+		}
+
+		if (templateObj.HasMember("spawnInterval")) {
+			newWave.spawnInterval = templateObj["spawnInterval"].GetFloat();
+		}
+
+		if (templateObj.HasMember("health")) {
+			newWave.health = templateObj["health"].GetInt();
+		}
+
+		if (templateObj.HasMember("speed")) {
+			newWave.speed = templateObj["speed"].GetFloat();
+		}
+
+		if (templateObj.HasMember("minionAttack")) {
+			newWave.minionAttack = templateObj["minionAttack"].GetInt();
+		}
+
+		if (templateObj.HasMember("coinsPerMinion")) {
+			newWave.coinsToDropPerMinion = templateObj["coinsPerMinion"].GetInt();
+		}
+
+		wavesTemplates.push_back(newWave);
+	}
 }

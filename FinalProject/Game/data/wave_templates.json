@@ -1,0 +1,40 @@
+{
+	"waveTemplates": [
+                {
+                  "enemyType": "Wolf",
+                  "enemyCount": 4,
+                  "spawnInterval": 0.5,
+                  "health": 1,
+                  "speed": 0.8,
+		  "minionAttack": 1,
+		  "coinsPerMinion": 1
+                },
+                {
+                  "enemyType": "Orc",
+                  "enemyCount": 2,
+                  "spawnInterval": 0.5,
+                  "health": 2,
+                  "speed": 0.4,
+		  "minionAttack": 1,
+		  "coinsPerMinion": 1
+                },
+                {
+                  "enemyType": "Fly",
+                  "enemyCount": 2,
+                  "spawnInterval": 0.5,
+                  "health": 2,
+                  "speed": 0.7,
+	  	  "minionAttack": 1,
+		  "coinsPerMinion": 1
+                },
+                {
+                  "enemyType": "Slime",
+                  "enemyCount": 8,
+                  "spawnInterval": 0.5,
+                  "health": 1,
+                  "speed": 0.5,
+		  "minionAttack": 1,
+		  "coinsPerMinion": 1
+                }
+              ]
+}

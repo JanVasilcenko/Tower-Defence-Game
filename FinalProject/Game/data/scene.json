@@ -20,6 +20,7 @@
             "typeId": "WAVE_SPAWNER",
             "serializedData": {
 	      "waitTimeBetweenWaves": 30,
+	      "dynamicallyGeneratedWaves": true,
               "waves": [
                 {
                   "enemyType": "Wolf",

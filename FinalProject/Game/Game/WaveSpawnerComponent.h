@@ -21,6 +21,8 @@ public:
 	void InitializeMinionController(const std::shared_ptr<MyEngine::GameObject>& minionGameObject, std::string& minionType, int minionHealth, float minionSpeed, int coinsToDrop, int minionAttack, std::vector<glm::dvec3>& randomPath);
 	void MinionDied();
 	void Reset();
+	void GenerateNewWave();
+	void DeserializeTemplateWaves();
 
 	struct Wave {
 		std::string enemyType;
@@ -47,4 +49,14 @@ private:
 	glm::vec3 spawnPoint = glm::vec3(0, 0, 0);
 	bool isStarted = false;
 	bool isGameActive = true;
+	bool dynamicWaveGeneration = false;
+
+	std::vector<Wave> wavesTemplates;
+
+	int initialEnemyCount = 5;
+	float initialSpawnInterval = 0.5f;
+	int initialHealth = 1;
+	float initialSpeed = 0.6f;
+	int initialCoins = 1;
+	int initialMinionAttack = 1;
 };
