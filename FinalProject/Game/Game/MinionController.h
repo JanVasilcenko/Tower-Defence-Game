@@ -53,4 +53,5 @@ public:
 	void SetDeathAnimationFrame(int frameNumber);
 	void KeyEvent(SDL_Event& event);
 	void Die();
+	void DestroyMinion();
 };

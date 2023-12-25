@@ -90,9 +90,7 @@ void MinionController::UpdateAnimation(float deltaTime) {
 			currentFrame++;
 
 			if (currentFrame >= 6) {
-				EventManager::getInstance().stopListening("GameOver", listenerID);
-				auto engine = MyEngine::Engine::GetInstance();
-				engine->DestroyGameObject(GetGameObject().lock().get());
+				DestroyMinion();
 				return;
 			}
 
@@ -144,9 +142,7 @@ void MinionController::MinionPassed() {
 	eventManager.triggerEvent("MinionDied", eventData);
 	eventManager.triggerEvent("MinionPassed", eventData);
 
-	EventManager::getInstance().stopListening("GameOver", listenerID);
-	auto engine = MyEngine::Engine::GetInstance();
-	engine->DestroyGameObject(GetGameObject().lock().get());
+	DestroyMinion();
 }
 
 void MinionController::SetWaypoints(const std::vector<glm::dvec3>& newWaypoints) {
@@ -197,4 +193,10 @@ void MinionController::OnCollisionStart(ComponentPhysicsBody* other, b2Manifold*
 	//TODO detection of projectile and subtract hp
 
 	//TODO detection of end of the road -> player loses points
+}
+
+void MinionController::DestroyMinion() {
+	EventManager::getInstance().stopListening("GameOver", listenerID);
+	auto engine = MyEngine::Engine::GetInstance();
+	engine->DestroyGameObject(GetGameObject().lock().get());
 }
