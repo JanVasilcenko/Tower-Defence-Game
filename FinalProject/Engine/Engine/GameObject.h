@@ -45,7 +45,7 @@ namespace MyEngine {
 
 		std::string GetName();
 		void SetName(std::string);
-
+		std::weak_ptr<GameObject> GetParent();
 		template <class T>
 		std::weak_ptr<T> FindComponent() {
 			for(std::shared_ptr<Component> component : _components) {

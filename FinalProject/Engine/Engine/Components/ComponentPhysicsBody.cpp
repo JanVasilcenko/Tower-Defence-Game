@@ -28,10 +28,13 @@ void ComponentPhysicsBody::Init(rapidjson::Value& serializedData) {
 	glm::vec2 size = DeserializeVector2(serializedData["size"]);
 
 	CreateBody(static_cast<b2BodyType>(bodyType), isSensor, size);
+	if (serializedData.HasMember("gravity scale"))
+		setGravityScale(serializedData["gravity scale"].GetFloat());
 }
 
 void ComponentPhysicsBody::CreateBody(b2BodyType bodyType, bool isSensor, glm::vec2 size) {
 	glm::vec2 pos = GetGameObject().lock()->GetPosition();
+	float rot = GetGameObject().lock()->GetEulerAngles().z;
 	auto engine = MyEngine::Engine::GetInstance();
 	float physicsScale = engine->GetPhysicsScale();
 
@@ -54,6 +57,7 @@ void ComponentPhysicsBody::CreateBody(b2BodyType bodyType, bool isSensor, glm::v
 		// see box2D documentation for more info on each type
 		bodyDef.type = bodyType;
 		bodyDef.position = b2Vec2(pos.x / physicsScale, pos.y / physicsScale);
+		bodyDef.angle = glm::radians(180.f);
 
 		_body = _world->CreateBody(&bodyDef);
 	}
@@ -63,10 +67,9 @@ void ComponentPhysicsBody::CreateBody(b2BodyType bodyType, bool isSensor, glm::v
 		b2FixtureDef fixtureDef;
 		fixtureDef.shape = _shape;
 		fixtureDef.isSensor = isSensor;
-
+		
 		_fixture = _body->CreateFixture(&fixtureDef);
 	}
-
 	engine->RegisterPhysicsComponent(this);
 }
 

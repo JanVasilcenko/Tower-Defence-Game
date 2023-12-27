@@ -12,6 +12,8 @@
 #include "Game/TowerController.h"
 #include "Game/MinionController.h"
 #include "Game/WaveSpawnerComponent.h"
+#include "Game/TowerComponent.h"
+#include "Game/ShotController.h"
 
 
 MyEngine::Engine engine;
@@ -24,9 +26,11 @@ int main() {
 	MyEngine::ComponentFactory::RegisterComponentOfType("PLATFORM_MOVER", []() { return std::make_shared<ComponentPlatformMove>(); });
 	MyEngine::ComponentFactory::RegisterComponentOfType("SPLINE", []() { return std::make_shared<ComponentSpline>(); });
 
-  
 	MyEngine::ComponentFactory::RegisterComponentOfType("TOWER_CONTROLLER", []() { return std::make_shared<TowerController>(); });
+	MyEngine::ComponentFactory::RegisterComponentOfType("TOWER_COMPONENT", []() { return std::make_shared<TowerComponent>(); });
+	MyEngine::ComponentFactory::RegisterComponentOfType("SHOT_CONTROLLER", []() { return std::make_shared<ShotController>(); });
 	MyEngine::ComponentFactory::RegisterComponentOfType("WAVE_SPAWNER", []() { return std::make_shared<WaveSpawnerComponent>(); });
 
-	engine.Init("data/scene.json");
+
+	engine.Init("data/towerscene.json");
 }

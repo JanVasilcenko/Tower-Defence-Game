@@ -66,6 +66,4 @@ void ComponentController::OnCollisionStart(ComponentPhysicsBody* other, b2Manifo
 
 void ComponentController::OnCollisionEnd(ComponentPhysicsBody* other, b2Manifold* manifold) {
 	collision = false;
-	/*if (manifold->localNormal.y > .99)
-		_grounded = false;*/
 }

@@ -128,8 +128,7 @@ namespace MyEngine {
 		// asign ComponentRenderMesh to it
 		auto& component = std::make_shared<ComponentRendererSprite>();
 		component->Init();
-
-
+		
 		// set texture in component
 		std::string tileName;
 
@@ -141,9 +140,10 @@ namespace MyEngine {
 		{
 			tileName = "0" + std::to_string(spriteID) + ".png";
 		}
-
+		//component->SetSprite("tiles", tileName);
 		dynamic_cast<ComponentRendererSprite*>(component.get())->SetSprite("tiles", tileName);
 		glm::vec2 scale = glm::vec2(2, 2);
+		//component->GetSprite()->setScale(scale);
 		dynamic_cast<ComponentRendererSprite*>(component.get())->SetScale(scale);
 
 		if (auto locked = cubeGO.lock())
