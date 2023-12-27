@@ -24,7 +24,9 @@ namespace MyEngine {
 	public:
 		static Engine* GetInstance() { return _instance; }
 	public:
-		glm::vec2 WIN_SIZE = glm::vec2(5, 5);
+
+		glm::vec2 WIN_SIZE = glm::vec2(5, 5); // this will be changed in the level layout
+
 		const float PHYSICS_FIXED_FRAME_TIME = 1 / 60.0f;
 		const int   PHYSICS_ITERATION_POSITION = 2;
 		const int   PHYSICS_ITERATION_VELOCITY = 6;
@@ -38,6 +40,8 @@ namespace MyEngine {
 		void UpdatePhysics();
 		void DestroyGameObjects();
 		void Render();
+
+		void DestroyAllGameObjects(); // This is for testing - REMOVE AFTER
 
 		void AddToSpriteBatch(const sre::Sprite& sprite);
 

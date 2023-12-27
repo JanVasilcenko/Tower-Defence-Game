@@ -65,7 +65,10 @@ void ComponentRendererSprite::Render(sre::RenderPass& renderPass) {
 	if (!gameObject)
 		return;
 
+	_sprite.setScale(gameObject->GetScale());
+	_sprite.setRotation(glm::degrees(gameObject->GetEulerAngles().z));
 	_sprite.setPosition(gameObject->GetPosition());
+	
 	engine->AddToSpriteBatch(_sprite);
 
 	// TODO cache builder at engine level and call draw() one time at the end of render calls

@@ -224,6 +224,13 @@ namespace MyEngine {
 		_toBeDestroyed.emplace_back(gameObject);
 	}
 
+	void Engine::DestroyAllGameObjects() {
+		for (auto& go : _gameObjects) {
+			if(go.second != nullptr && go.first != "root")
+				_toBeDestroyed.emplace_back(go.second.get());
+		}
+	}
+
 	void Engine::BeginContact(b2Contact* contact) {
 		b2ContactListener::BeginContact(contact);
 		HandleContact(contact, true);

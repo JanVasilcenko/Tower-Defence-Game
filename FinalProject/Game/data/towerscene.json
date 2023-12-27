@@ -10,33 +10,114 @@
 		"children": [
 			{
 				"name": "Tower",
-				"transform": {
-					"position": [ 100, 200, 0 ],
-					"rotation": [ 0, 0, 0 ],
-					"scale": [ 1, 1, 1 ]
-				},
+		
 				"components": [
 					{
 						"typeId": "TOWER_CONTROLLER",
 						"serializedData": {
-							"atlas": "towers",
-							"sprites": [ "13.png", "11.png", "10.png", "35.png" ],
-							"names": [ "base", "front", "back", "shot0" ],
-							"offsets": [
-								[ 2, 0, 0 ],
-								[ 0, 0, 0 ],
-								[ 0, 5, 0 ],
-								[1, 15, 0]
-							]
+							"type": "Fire",
+							"range": 200,
+							"reload time": 1.0
 						}
 					}
 				],
-				"children": []
+				"children": [
+					{
+						"name": "base",
+						"components": [
+							{
+								"typeId": "SPRITE_RENDERER",
+								"serializedData": {
+									"atlas": "towers",
+									"sprite": "13.png"
+								}
+							},
+
+							{
+								"typeId": "TOWER_COMPONENT",
+								"serializedData": {
+									"offset": [ 2, 0, 0 ]
+								}
+							}
+						],
+						"children": []
+					},
+					{
+						"name": "front",
+						"components": [
+
+							{
+								"typeId": "SPRITE_RENDERER",
+								"serializedData": {
+									"atlas": "towers",
+									"sprite": "11.png"
+								}
+							},
+							{
+								"typeId": "TOWER_COMPONENT",
+								"serializedData": {
+									"offset": [ 0, 0, 0 ],
+									"speed": 1
+								}
+							}
+						],
+						"children": []
+					},
+					{
+						"name": "back",
+						"components": [
+							{
+								"typeId": "SPRITE_RENDERER",
+								"serializedData": {
+									"atlas": "towers",
+									"sprite": "10.png"
+								}
+							},
+							{
+								"typeId": "TOWER_COMPONENT",
+								"serializedData": {
+									"offset": [ 0, 5, 0 ],
+									"speed": 1
+								}
+							}
+						],
+						"children": []
+					},
+					{
+						"name": "shot",
+						"components": [
+							{
+								"typeId": "SHOT_CONTROLLER",
+								"serializedData": {
+									"offset": [ 1, 15, 0 ],
+									"rotation": 180,
+									"speed": 1.5,
+									"typeId": "RIGIDBODY",
+									"bodyData": {
+										"bodyType": 2,
+										"isSensor": false,
+										"size": [ 6, 12 ],
+										"gravity scale": 0
+									}
+								}
+							},
+							{
+								"typeId": "SPRITE_RENDERER",
+								"serializedData": {
+									"atlas": "towers",
+									"sprite": "35.png"
+								}
+							}
+
+						],
+						"children": []
+					}
+				]
 			},
 			{
 				"name": "camera",
 				"transform": {
-					"position": [ 150, 300, 0 ],
+					"position": [ 0, 300, 0 ],
 					"rotation": [ 0, 0, 0 ],
 					"scale": [ 1, 1, 1 ]
 				},
