@@ -8,11 +8,14 @@
 #include "Game/ComponentPlatform.h"
 #include "Game/ComponentPlatformMove.h"
 #include "Game/ComponentSpline.h"
+#include "Game/BuilderGUI.h"
 
 #include "Game/TowerController.h"
 #include "Game/MinionController.h"
 #include "Game/WaveSpawnerComponent.h"
+#include "Game/MouseController.h"
 
+using namespace MyEngine;
 
 MyEngine::Engine engine;
 
@@ -27,6 +30,10 @@ int main() {
   
 	MyEngine::ComponentFactory::RegisterComponentOfType("TOWER_CONTROLLER", []() { return std::make_shared<TowerController>(); });
 	MyEngine::ComponentFactory::RegisterComponentOfType("WAVE_SPAWNER", []() { return std::make_shared<WaveSpawnerComponent>(); });
+
+
+	MyEngine::ComponentFactory::RegisterComponentOfType("MOUSE_CONTROLLER", []() { return std::make_shared<MouseController>(); });
+	MyEngine::ComponentFactory::RegisterComponentOfType("BUILD_GUI", []() { return std::make_shared<BuilderGUI>(); });
 
 	engine.Init("data/scene.json");
 }

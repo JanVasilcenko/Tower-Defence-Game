@@ -5,6 +5,9 @@
 #include "Engine/Components/ComponentRendererSprite.h"
 #include "RouteFinder.h"
 #include "Engine/EventManager.h"
+#include "BuildingField.h"
+
+#include "Engine/Components/ComponentPhysicsBody.h"
 
 #include "SDL.h"
 
@@ -23,10 +26,38 @@ namespace MyEngine {
 
 	void LevelLayoutComponent::Init(rapidjson::Value& serializedData)
 	{
-		LevelLayoutComponent::RenderLayout(serializedData);
 		auto engine = MyEngine::Engine::GetInstance();
 
-		glm::vec2 screenSize = engine->GetScreenSize();
+		std::string tilemap = "tilemap";
+		// read layout from json
+		LevelLayoutComponent::ReadLayout(serializedData[tilemap.c_str()]);
+
+		// DONT LET DESIGNERS BREAK THE GAME; ENSURE THAT ALL ROWS ARE THE SAME LENGTH!!
+		// set window size according to layout size
+
+		float windowHeight = 500.0f;
+		int ratio = m_layout.size() / m_layout[0].size();
+		m_width = ratio * windowHeight;
+		m_height = windowHeight;
+
+		float tileSizeFactor = m_tileSize * m_layout.size() / windowHeight;
+
+		engine->SetScreenSize(glm::vec2(m_width, m_height));
+
+		m_width *= tileSizeFactor;
+		m_height *= tileSizeFactor;
+
+		// get routes
+		LevelLayoutComponent::FindRoutes();
+
+		LevelLayoutComponent::RenderLayout(serializedData);
+
+		LevelLayoutComponent::RenderPath();
+
+		// hehe, setting the screen size before placing the tiles messes up the dimensions a bit
+		// setting the screen size when they are all placed just scales it
+		//engine->SetScreenSize(glm::vec2(ratio * 640, 640)); // fuck scaling screen later, messes up physicsposition
+
 	}
 
 	// todo screen size / tile computation factor hmmm
@@ -36,47 +67,92 @@ namespace MyEngine {
 
 	void LevelLayoutComponent::RenderLayout(rapidjson::Value& serializedData)
 	{
-		m_layout.clear();
-		std::string tilemap = "tilemap";
+		auto engine = MyEngine::Engine::GetInstance();
+		std::srand(std::time(0)); // use current time as seed for random generator
 
-		// read layout from json
-		LevelLayoutComponent::ReadLayout(serializedData[tilemap.c_str()]);
+		// iterate over layout and render tiles
+		// if we come across a buildable tile, we create a specific go for it
+		// else we just add grass and sometimes random objects
+		for (int i = 0; i < m_layout.size(); i++)
+		{
+			for (int j = 0; j < m_layout[0].size(); j++)
+			{
+				if (m_idCounter > 50)
+				{
+					int a = 0;
+				}
 
-		// get routes <- we should also get waypoints here
-		LevelLayoutComponent::FindRoutes();
+				int tileIdx = m_layout[i][j];
 
+				glm::vec3 position = glm::vec3(m_offset + m_tileSize * j - m_width / 2, m_height / 2 - i * m_tileSize - m_offset, 0);
+
+				// render paths with just grass for now in case there is an invalid path in the json
+				int renderedTile = tileIdx;
+				if (tileIdx == 1)
+				{
+					renderedTile = 0;
+				}
+
+				auto tile = LevelLayoutComponent::RenderTile(renderedTile, position, 0).lock();
+
+
+				if (tileIdx == 2)
+				{
+					// buildable
+					auto physicsBody = tile->CreateComponent<ComponentPhysicsBody>().lock();
+
+					physicsBody->CreateBody(b2_staticBody, false, glm::vec2(16.0f, 16.0f)); // make it sprite size dependend
+
+					b2Body* body = physicsBody->GetBody();
+
+					// there is no way for us to get the game object from the body
+					// by setting the data we can atleast know if we are clicking a clickable thing
+					void* vp = static_cast<void*>(new std::string("canBuild"));
+
+					std::string data = "tile";
+					body->SetUserData(vp);
+				}
+				else if (tileIdx == 0)
+				{
+					// grass tile + random objects
+					std::string objectName = tile->GetName() + "_decoration";
+					auto decorationGO = engine->CreateGameObject(objectName, tile).lock();
+					decorationGO->SetPosition(tile->GetPosition());
+
+					auto renderer = decorationGO->CreateComponent<ComponentRendererSprite>().lock();
+
+					std::vector<std::string> spriteNames = tile->FindComponent<ComponentRendererSprite>().lock()->GetSpriteNames("objects");
+					
+					int randomPos = std::rand() % spriteNames.size();  // Modulo to restrict the number of random values to be at most A.size()-1
+					std::string randomObject = spriteNames[randomPos];
+
+					renderer->SetSprite("objects", randomObject, false, 1);
+				}
+			}
+		}
+	}
+
+	void LevelLayoutComponent::RenderPath()
+	{
 		// iterate over routes & create GOs for route tiles
 		// while doing that also fill routeWorldPoints
 		glm::vec2 screenSize = MyEngine::Engine::GetInstance()->GetScreenSize();
-		int height = screenSize.y - 11;
-		int width = screenSize.x + 20; 
+
 		for each (auto route in m_routes)
 		{
 			std::vector<glm::dvec3> worldPoints;
 
 			for each (glm::vec2 point in route)
 			{
-				glm::vec3 position = glm::vec3((point.y + 1) * m_distBetweenTiles - width / 2, height - (point.x + 1) * m_distBetweenTiles, 0);
+				glm::vec3 position = glm::vec3(m_offset + m_tileSize * point.y - m_width / 2, m_height / 2 - point.x * m_tileSize - m_offset, 0);
 				worldPoints.push_back(position);
 
 				// this works fine for now, gotta find out what's up with the screen size
 				// and why there is always a bit of overlap????
-				LevelLayoutComponent::RenderTile(m_layout[point.x][point.y], serializedData, position);
+				LevelLayoutComponent::RenderTile(m_layout[point.x][point.y], position, 1);
 			}
 
 			m_routeWorldPoints.push_back(worldPoints);
-		}
-
-		for (int i = 0; i < 14; i++)
-		{
-			std::vector<glm::dvec3> waypoints = LevelLayoutComponent::GetWayPoints();
-			std::vector<glm::vec2> vec2Waypoints;
-
-			for (const auto& waypoint : waypoints) {
-				// Convert dvec3 to vec2 by keeping the x and y components
-				glm::vec2 vec2Point = glm::vec2(waypoint.x, waypoint.y);
-				vec2Waypoints.push_back(vec2Point);
-			}
 		}
 
 		EventManager::EventData eventData;
@@ -116,43 +192,23 @@ namespace MyEngine {
 	}
 
 
-	void LevelLayoutComponent::RenderTile(int spriteID, rapidjson::Value& serializedData, glm::vec3 position)
+	std::weak_ptr<GameObject> LevelLayoutComponent::RenderTile(int spriteID, glm::vec3 position, int spriteOrder)
 	{
 		m_idCounter++;
 
 		auto engine = MyEngine::Engine::GetInstance();
 
-		// create gameobject
-		auto cubeGO = engine->CreateGameObject("Tile" + std::to_string(m_idCounter));
-
-		// asign ComponentRenderMesh to it
-		auto& component = std::make_shared<ComponentRendererSprite>();
-		component->Init();
-
+		auto tile = engine->CreateGameObject("Tile" + std::to_string(m_idCounter)).lock();
 
 		// set texture in component
 		std::string tileName;
+		tileName = std::to_string(spriteID) + ".png";
 
-		if (spriteID > 9)
-		{
-			tileName = std::to_string(spriteID) + ".png";
-		}
-		else
-		{
-			tileName = "0" + std::to_string(spriteID) + ".png";
-		}
+		auto renderer = tile->CreateComponent<ComponentRendererSprite>().lock();
+		renderer->SetSprite("tiles", tileName, false, spriteOrder);
 
-		dynamic_cast<ComponentRendererSprite*>(component.get())->SetSprite("tiles", tileName);
-		glm::vec2 scale = glm::vec2(2, 2);
-		dynamic_cast<ComponentRendererSprite*>(component.get())->SetScale(scale);
+		tile->SetPosition(position);
 
-		if (auto locked = cubeGO.lock())
-		{
-			locked->AddComponent(component);
-			auto transform = locked->transform;
-			locked->transform = glm::translate(position);
-			// question for myself. When do the new game objects get initiated. Do they?
-			// prob no bc we call init on the component ourself a few lines above
-		}
+		return tile;
 	}
 }

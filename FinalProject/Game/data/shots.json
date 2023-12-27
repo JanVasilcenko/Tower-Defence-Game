@@ -1,0 +1,115 @@
+{
+  "frames": [
+    {
+      "filename": "rock.png",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 162,
+        "h": 153
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 162,
+        "h": 153
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 153
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "filename": "iron.png",
+      "frame": {
+        "x": 162,
+        "y": 0,
+        "w": 160,
+        "h": 148
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 148
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 148
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "filename": "fire.png",
+      "frame": {
+        "x": 322,
+        "y": 0,
+        "w": 155,
+        "h": 131
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 155,
+        "h": 131
+      },
+      "sourceSize": {
+        "w": 155,
+        "h": 131
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "filename": "mud.png",
+      "frame": {
+        "x": 477,
+        "y": 0,
+        "w": 138,
+        "h": 141
+      },
+      "rotated": true,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 138,
+        "h": 141
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 141
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  ],
+  "meta": {
+    "app": "http://free-tex-packer.com",
+    "version": "0.6.7",
+    "image": "shots.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 618,
+      "h": 153
+    },
+    "scale": 1
+  }
+}

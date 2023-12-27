@@ -24,7 +24,7 @@ namespace MyEngine {
 	public:
 		static Engine* GetInstance() { return _instance; }
 	public:
-		const glm::vec2 WIN_SIZE = glm::vec2(640, 640);
+		glm::vec2 WIN_SIZE = glm::vec2(5, 5);
 		const float PHYSICS_FIXED_FRAME_TIME = 1 / 60.0f;
 		const int   PHYSICS_ITERATION_POSITION = 2;
 		const int   PHYSICS_ITERATION_VELOCITY = 6;
@@ -48,6 +48,7 @@ namespace MyEngine {
 		float GetTimeComputationMs() const { return 1000 * time_computation.count(); }
 
 		glm::vec2 GetScreenSize() const;
+		void SetScreenSize(glm::vec2 size);
 
 		int GetFrame() const { return frame; }
 		float GetTime() const { return time; }

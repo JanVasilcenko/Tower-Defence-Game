@@ -24,6 +24,9 @@ public:
 	void setLinearVelocity(glm::vec2 velocity);
 	glm::vec2 getLinearVelocity();
 	void setGravityScale(float32 scale);
+	
+	// we could instead also use a method that sets the data and gets the data without exposing the body
+	b2Body* GetBody();
 
 private:
 	b2World* _world;

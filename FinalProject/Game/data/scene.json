@@ -56,7 +56,7 @@
       {
         "name": "camera",
         "transform": {
-          "position": [ 0, 300, 0 ],
+          "position": [ 0, 0, 0 ],
           "rotation": [ 0, 0, 0 ],
           "scale": [ 1, 1, 1 ]
         },
@@ -65,7 +65,7 @@
             "typeId": "CAMERA",
             "serializedData": {
               "projectionType": 0,
-              "projectionParams": [ 300, -1, 1 ]
+              "projectionParams": [ 160, -1, 1 ]
             }
           }
         ],
@@ -83,19 +83,61 @@
             "typeId": "LAYOUT",
             "serializedData": {
               "tilemap": [
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0 ],
-                [ 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0 ],
-                [ 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0 ]
+                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+                [ 1, 1, 1, 0, 0, 0, 0, 0, 0, 0 ],
+                [ 0, 2, 1, 1, 1, 1, 1, 1, 0, 0 ],
+                [ 0, 0, 0, 0, 0, 1, 0, 1, 2, 0 ],
+                [ 0, 2, 0, 1, 1, 1, 0, 1, 1, 0 ],
+                [ 1, 1, 1, 1, 0, 0, 0, 0, 1, 1 ],
+                [ 0, 0, 0, 2, 0, 0, 0, 2, 1, 0 ],
+                [ 0, 0, 0, 0, 0, 1, 1, 1, 1, 0 ],
+                [ 0, 0, 0, 0, 0, 1, 2, 0, 0, 0 ],
+                [ 0, 0, 0, 1, 1, 1, 0, 0, 0, 0 ]
               ]
+            }
+          }
+        ],
+        "children": []
+      },
+	  	  {
+        "name": "buildGUI",
+        "transform": {
+          "position": [ 0, 0, 0 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": [ 1, 1, 1 ]
+        },
+        "components": [
+		 {
+			"typeId": "SPRITE_RENDERER",
+			"serializedData":
+			{
+				"atlas": "SINGLE",
+				"sprite": "towerBuildGUI",
+				"flipped": false,
+				"order":99
+			}
+		},
+          {
+            "typeId": "BUILD_GUI",
+            "serializedData": {
+            }
+          }
+		 
+        ],
+        "children": []
+      },
+	  
+	  {
+        "name": "mouse",
+        "transform": {
+          "position": [ 0, 0, 0 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": [ 1, 1, 1 ]
+        },
+        "components": [
+          {
+            "typeId": "MOUSE_CONTROLLER",
+            "serializedData": {
             }
           }
         ],

@@ -33,7 +33,7 @@ void ComponentPhysicsBody::Init(rapidjson::Value& serializedData) {
 void ComponentPhysicsBody::CreateBody(b2BodyType bodyType, bool isSensor, glm::vec2 size) {
 	glm::vec2 pos = GetGameObject().lock()->GetPosition();
 	auto engine = MyEngine::Engine::GetInstance();
-	float physicsScale = engine->GetPhysicsScale();
+	float physicsScale = engine->GetPhysicsScale(); // what is this??
 
 	// world
 	_world = engine->GetB2World();
@@ -56,6 +56,7 @@ void ComponentPhysicsBody::CreateBody(b2BodyType bodyType, bool isSensor, glm::v
 		bodyDef.position = b2Vec2(pos.x / physicsScale, pos.y / physicsScale);
 
 		_body = _world->CreateBody(&bodyDef);
+		_body->SetGravityScale(0.0f);
 	}
 
 	// fixture
@@ -107,4 +108,9 @@ void ComponentPhysicsBody::setLinearVelocity(glm::vec2 velocity) {
 
 void ComponentPhysicsBody::setGravityScale(float32 scale) {
 	_body->SetGravityScale(scale);
+}
+
+b2Body* ComponentPhysicsBody::GetBody()
+{
+	return _body;
 }

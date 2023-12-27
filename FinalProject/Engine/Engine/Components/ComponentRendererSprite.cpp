@@ -5,9 +5,26 @@
 #include "Engine/ResourceManager.h"
 
 void ComponentRendererSprite::Init(rapidjson::Value& serializedData) {
+
+	bool flipped = false;
+	int order = 0;
+
+	if (serializedData.HasMember("flipped"))
+	{
+		flipped = serializedData["flipped"].GetBool();
+	}
+
+	if (serializedData.HasMember("order"))
+	{
+		order = serializedData["order"].GetInt();
+
+	}
+
 	SetSprite(
 		serializedData["atlas"].GetString(),
-		serializedData["sprite"].GetString()
+		serializedData["sprite"].GetString(),
+		flipped,
+		order
 	);
 }
 
@@ -34,6 +51,12 @@ void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprit
 void ComponentRendererSprite::SetScale(glm::vec2 scale)
 {
 	_sprite.setScale(scale);
+}
+
+std::vector<std::string> ComponentRendererSprite::GetSpriteNames(std::string idAtlas)
+{
+	_atlas = MyEngine::ResourceManager::GetAtlas(idAtlas);
+	return _atlas->getNames();
 }
 
 void ComponentRendererSprite::Render(sre::RenderPass& renderPass) {

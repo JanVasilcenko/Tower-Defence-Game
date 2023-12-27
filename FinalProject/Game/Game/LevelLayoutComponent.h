@@ -8,7 +8,10 @@ namespace MyEngine {
 
 	private:
 		int m_idCounter = 0;
-		int m_distBetweenTiles = 64;
+		int m_offset = 16;
+		int m_tileSize = 32;
+		int m_height;
+		int m_width;
 
 		int m_returnedRouteCounter = 0;
 
@@ -18,8 +21,9 @@ namespace MyEngine {
 
 		void FindRoutes();
 		void RenderLayout(rapidjson::Value& serializedData);
+		void RenderPath();
 		void ReadLayout(rapidjson::Value& jsonArray);
-		void RenderTile(int spriteID, rapidjson::Value& serializedData, glm::vec3 position);
+		std::weak_ptr<GameObject> RenderTile(int spriteID, glm::vec3 position, int spriteOrder);
 	
 	public:
 		std::vector<glm::dvec3> GetWayPoints();
