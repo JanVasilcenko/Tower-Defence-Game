@@ -13,7 +13,9 @@
 #include "Game/TowerController.h"
 #include "Game/MinionController.h"
 #include "Game/WaveSpawnerComponent.h"
+
 #include "Game/MouseController.h"
+#include "Game/GameHealthComponent.h"
 
 using namespace MyEngine;
 
@@ -30,6 +32,7 @@ int main() {
   
 	MyEngine::ComponentFactory::RegisterComponentOfType("TOWER_CONTROLLER", []() { return std::make_shared<TowerController>(); });
 	MyEngine::ComponentFactory::RegisterComponentOfType("WAVE_SPAWNER", []() { return std::make_shared<WaveSpawnerComponent>(); });
+	MyEngine::ComponentFactory::RegisterComponentOfType("GAME_HEALTH", []() { return std::make_shared<GameHealthComponent>(); });
 
 
 	MyEngine::ComponentFactory::RegisterComponentOfType("MOUSE_CONTROLLER", []() { return std::make_shared<MouseController>(); });
