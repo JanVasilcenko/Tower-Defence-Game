@@ -17,6 +17,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include "glm/gtx/euler_angles.hpp"
 #include "glm/gtx/transform.hpp"
+#include "TowerController.h"
 
 
 namespace MyEngine {
@@ -61,6 +62,8 @@ namespace MyEngine {
         auto engine = MyEngine::Engine::GetInstance();
 
         m_screenSize = engine->GetScreenSize();
+
+        m_towerData = serializedData["types"].GetArray()[0];
     }
 
     // update spawned tower position in updates
@@ -128,11 +131,23 @@ namespace MyEngine {
 
                 // it may be bad to have m_preTower as a shared pointer? Idk why but it may be better to have it
                 // as a weak pointer. Would be nice to know why
-                m_preTower = engine->CreateGameObject("Tower" + std::to_string(m_towerCounter)).lock();
+                std::string towerName = "Fire_Tower" + std::to_string(m_towerCounter);
+                m_preTower = engine->CreateGameObject(towerName).lock();
                 m_towerCounter++;
 
-                auto renderer = m_preTower->CreateComponent<ComponentRendererSprite>().lock();
-                renderer->SetSprite("tiles", "0.png", false, 5);
+                // change tower children name so we do not get same name error
+                //auto children = m_towerData["children"].GetArray();
+
+                //for (auto& child : children)
+                //{
+                //    std::string name = towerName + "_" + child["name"].GetString();
+
+                //    child["name"].SetString(name);
+
+                //    std::cout << child["name"].GetString() << std::endl;
+                //}
+
+                m_preTower->Init(m_towerData);
 
                 m_preTower->SetPosition(glm::vec3(m_mousePosition.x * engine->GetPhysicsScale(), m_mousePosition.y * engine->GetPhysicsScale(), 0));
 
@@ -149,6 +164,7 @@ namespace MyEngine {
                 float physicsScale = engine->GetPhysicsScale();
                 auto screenPos = glm::vec3(m_clickedPosition.x * physicsScale, m_clickedPosition.y * physicsScale, 0);
                 m_preTower->SetPosition(screenPos);
+                m_preTower->FindComponent<TowerController>().lock()->IsInactive = false;
                 m_selectedTower = false;
             }
 

@@ -42,5 +42,5 @@ int main() {
 	MyEngine::ComponentFactory::RegisterComponentOfType("BUILD_GUI", []() { return std::make_shared<BuilderGUI>(); });
 
 
-	engine.Init("data/towerscene.json");
+	engine.Init("data/scene.json");
 }

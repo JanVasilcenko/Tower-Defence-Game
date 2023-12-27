@@ -40,7 +40,6 @@ namespace MyEngine {
 		float spriteOffsetY = spriteSize.y * scalingFactor;
 
 		glm::vec2 screenSize = engine->GetScreenSize();
-		std::cout << screenSize.x << " " << screenSize.y << std::endl;
 
 		glm::vec3 position = glm::vec3(-screenSize.x * 0.5f * 320.0f/500.0f, -screenSize.y * 0.5f * 320.0f / 500.0f, 0);
 
@@ -86,7 +85,8 @@ namespace MyEngine {
 
 		auto renderer = shotGUI->CreateComponent<ComponentRendererSprite>().lock();
 		renderer->SetSprite("shots", type + ".png", false, 100);
-		renderer->GetSprite()->setScale(glm::vec2(scalingFactor, scalingFactor));
+		renderer->SetScale(glm::vec2(scalingFactor, scalingFactor));
+
 		spriteSize = renderer->GetSprite()->getSpriteSize();
 
 		auto parentPosition = go.lock()->GetPosition();
@@ -100,8 +100,6 @@ namespace MyEngine {
 		bodyComponent->CreateBody(b2_staticBody, false, glm::vec2(spriteSize.x * scalingFactor * bodySizeExtraFactor, spriteSize.y * scalingFactor * bodySizeExtraFactor));
 		auto body = bodyComponent->GetBody();
 		
-		std::cout << "body position: " << body->GetPosition().x << " " << body->GetPosition().y << std::endl;
-
 		void* vp = static_cast<void*>(new std::string(type));
 		body->SetUserData(vp);
 	}

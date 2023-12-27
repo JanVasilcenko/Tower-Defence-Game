@@ -17,8 +17,6 @@ namespace MyEngine {
 
 		auto engine = Engine::GetInstance();
 
-		_name = data["name"].GetString();
-
 		if(data.HasMember("transform"))
 			transform = DeserializeTransform(data["transform"]);
 
@@ -34,7 +32,7 @@ namespace MyEngine {
 		if (data.HasMember("children"))
 			for (auto& childData : data["children"].GetArray())
 			{
-				auto child = engine->CreateGameObject(childData["name"].GetString(), _self);
+				auto child = engine->CreateGameObject(GetName() + "_" + childData["name"].GetString(), _self);
 				child.lock()->Init(childData);
 			}
 	}

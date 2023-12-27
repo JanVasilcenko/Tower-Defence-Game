@@ -15,12 +15,14 @@ public:
 	std::shared_ptr<MyEngine::GameObject> _enemy;
 	bool destroyEnemy = false;
 	int shot_counter = 0;
+	bool IsInactive = true;
 
 private:
 	std::string _type;
 	float _range;
 	float _reloadTime;
 	float _timer = 0.0f;
+
 	void Shoot(float deltaTime);
 	void Reload(float deltaTimer);
 	void GenerateNewShot(glm::vec3 origin_pos);

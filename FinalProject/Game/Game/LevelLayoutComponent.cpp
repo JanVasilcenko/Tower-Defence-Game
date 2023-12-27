@@ -53,11 +53,6 @@ namespace MyEngine {
 		LevelLayoutComponent::RenderLayout(serializedData);
 
 		LevelLayoutComponent::RenderPath();
-
-		// hehe, setting the screen size before placing the tiles messes up the dimensions a bit
-		// setting the screen size when they are all placed just scales it
-		//engine->SetScreenSize(glm::vec2(ratio * 640, 640)); // fuck scaling screen later, messes up physicsposition
-
 	}
 
 	// todo screen size / tile computation factor hmmm
@@ -197,8 +192,9 @@ namespace MyEngine {
 		m_idCounter++;
 
 		auto engine = MyEngine::Engine::GetInstance();
+		auto go = GetGameObject();
 
-		auto tile = engine->CreateGameObject("Tile" + std::to_string(m_idCounter)).lock();
+		auto tile = engine->CreateGameObject("Tile" + std::to_string(m_idCounter), go).lock();
 
 		// set texture in component
 		std::string tileName;
@@ -206,7 +202,7 @@ namespace MyEngine {
 
 		auto renderer = tile->CreateComponent<ComponentRendererSprite>().lock();
 		renderer->SetSprite("tiles", tileName, false, spriteOrder);
-
+		
 		tile->SetPosition(position);
 
 		return tile;

@@ -27,4 +27,5 @@ protected:
 
 private:
 	std::shared_ptr<sre::SpriteAtlas> _atlas;
+	bool m_settingSpriteManually = false;
 };

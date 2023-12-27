@@ -50,6 +50,7 @@ void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprit
 
 void ComponentRendererSprite::SetScale(glm::vec2 scale)
 {
+	m_settingSpriteManually = true;
 	_sprite.setScale(scale);
 }
 
@@ -65,7 +66,7 @@ void ComponentRendererSprite::Render(sre::RenderPass& renderPass) {
 	if (!gameObject)
 		return;
 
-	_sprite.setScale(gameObject->GetScale());
+	if (!m_settingSpriteManually) _sprite.setScale(gameObject->GetScale());
 	_sprite.setRotation(glm::degrees(gameObject->GetEulerAngles().z));
 	_sprite.setPosition(gameObject->GetPosition());
 	
