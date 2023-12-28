@@ -20,10 +20,12 @@ public:
 	sre::Sprite* GetSprite() { return &_sprite; }
 	void SetSpritePosition(glm::vec2& position);
 	void SetScale(glm::vec2 scale);
+	std::vector<std::string> GetSpriteNames(std::string idAtlas);
 
 protected:
 	sre::Sprite _sprite;
 
 private:
 	std::shared_ptr<sre::SpriteAtlas> _atlas;
+	bool m_settingSpriteManually = false;
 };

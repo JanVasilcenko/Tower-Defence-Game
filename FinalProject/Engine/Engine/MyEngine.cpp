@@ -26,6 +26,12 @@ namespace MyEngine {
 		return WIN_SIZE;
 	}
 
+	void Engine::SetScreenSize(glm::vec2 size)
+	{
+		WIN_SIZE = size;
+		_renderer.setWindowSize(WIN_SIZE);
+	}
+
 	void Engine::Init(std::string sceneFile) {
 		// initializes random generator
 		std::srand(std::time(nullptr));
@@ -38,8 +44,15 @@ namespace MyEngine {
 			DestroyGameObjects();
 		};
 		_renderer.keyEvent = [this](SDL_Event& event) { ProcessEvents(event); };
+		_renderer.mouseEvent = [this](SDL_Event& event) { ProcessEvents(event); };
 		_renderer.setWindowSize(WIN_SIZE);
-		_renderer.init();
+
+		// TODO find out what they do
+		// I have no idea what these withThings do this is just a test for now
+		// one of them makes the windows size fixed - nice
+		_renderer.init()
+			.withSdlInitFlags(SDL_INIT_EVERYTHING)
+			.withSdlWindowFlags(SDL_WINDOW_OPENGL);
 
 		// initialize b2
 		_b2World = new b2World(b2Vec2(0, -9.8));
@@ -142,12 +155,10 @@ namespace MyEngine {
 
 		sprites.clear();
 
-		static sre::Inspector profiler;
+		if (auto root = _root.lock())
+			root->RenderGUI();
 
-		if (_showDebugWindow) {
-			profiler.update();
-			profiler.gui(false);
-		}
+		static sre::Inspector profiler;
 
 		if (_showDebugPhysics) {
 			_b2World->DrawDebugData();
@@ -175,6 +186,7 @@ namespace MyEngine {
 	}
 
 	std::weak_ptr<GameObject> Engine::CreateGameObject(std::string name) {
+		
 		assert(_gameObjects.find(name) == _gameObjects.end() && "Cannot create two objects with same name");
 
 		auto ret = std::make_shared<GameObject>();
@@ -190,6 +202,7 @@ namespace MyEngine {
 	}
 
 	std::weak_ptr<GameObject> Engine::CreateGameObject(std::string name, std::weak_ptr<GameObject> p_parent) {
+		
 		assert(_gameObjects.find(name) == _gameObjects.end() && "Cannot create two objects with same name");
 
 		auto parent = p_parent.lock();

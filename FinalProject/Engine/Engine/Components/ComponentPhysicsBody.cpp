@@ -36,7 +36,7 @@ void ComponentPhysicsBody::CreateBody(b2BodyType bodyType, bool isSensor, glm::v
 	glm::vec2 pos = GetGameObject().lock()->GetPosition();
 	float rot = GetGameObject().lock()->GetEulerAngles().z;
 	auto engine = MyEngine::Engine::GetInstance();
-	float physicsScale = engine->GetPhysicsScale();
+	float physicsScale = engine->GetPhysicsScale(); // what is this??
 
 	// world
 	_world = engine->GetB2World();
@@ -60,6 +60,7 @@ void ComponentPhysicsBody::CreateBody(b2BodyType bodyType, bool isSensor, glm::v
 		bodyDef.angle = glm::radians(rot);
 
 		_body = _world->CreateBody(&bodyDef);
+		_body->SetGravityScale(0.0f);
 	}
 
 	// fixture
@@ -120,4 +121,9 @@ void ComponentPhysicsBody::setTransform(glm::vec2 position, float32 angle) {
 
 void ComponentPhysicsBody::setGravityScale(float32 scale) {
 	_body->SetGravityScale(scale);
+}
+
+b2Body* ComponentPhysicsBody::GetBody()
+{
+	return _body;
 }

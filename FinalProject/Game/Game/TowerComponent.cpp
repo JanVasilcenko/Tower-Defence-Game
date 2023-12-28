@@ -17,10 +17,13 @@ void TowerComponent::Init(rapidjson::Value& serializedData) {
 	if (!parent)
 		return;
 	
-	auto offset = gameObject->DeserializeVector(serializedData["offset"]);
-	original_position = parent->GetPosition() + offset;
+	// gameObject->SetName(parent->GetName() + "_" + gameObject->GetName());
+
+	_offset = gameObject->DeserializeVector(serializedData["offset"]);
+	original_position = parent->GetPosition() + _offset;
 	
-	gameObject->SetScale(parent->GetScale());
+	//gameObject->SetScale(parent->GetScale());
+	gameObject->SetScale(glm::vec3(0.3f, 0.3f, 0.3f));
 	gameObject->SetPosition(original_position);
 	
 	_tower = parent->FindComponent<TowerController>();
@@ -28,7 +31,27 @@ void TowerComponent::Init(rapidjson::Value& serializedData) {
 }
 
 void TowerComponent::Update(float deltaTime) {
+
 	if (GetGameObject().lock()->GetName().find("base") != std::string::npos) {
+
+	
+	// check parent tower controller is active
+
+	if (auto tower = _tower.lock())
+	{
+		if (tower->IsInactive)
+		{
+			original_position = tower->GetGameObject().lock()->GetPosition() + _offset;
+			GetGameObject().lock()->SetPosition(original_position);
+		}
+		else
+		{
+			int a = 0;
+		}
+	}
+
+	if (GetGameObject().lock()->GetName() == "base") {
+
 		_startAnimation = false;
 	}
 	if (_startAnimation) {
@@ -62,5 +85,4 @@ void TowerComponent::ShootingAnimation(float deltaTime) {
 	}
 	
 	gameObject->SetPosition(currentPosition + _dir* _speed*acceleration);
-	// std::cout << glm::distance(currentPosition, original_position) << std::endl;
 }

@@ -13,7 +13,6 @@ void ShotController::Init(rapidjson::Value& serializedData) {
 
 	auto parent = gameObject->GetParent().lock();
 	if (!parent)
-		return;
 
 	auto offset = gameObject->DeserializeVector(serializedData["offset"]);
 	_speed = serializedData["speed"].GetFloat();
@@ -28,16 +27,20 @@ void ShotController::Init(rapidjson::Value& serializedData) {
 
 	auto body = MyEngine::ComponentFactory::GetComponentOfType(serializedData["typeId"].GetString());
 	gameObject->AddComponent(body);
-	 body->Init(serializedData["bodyData"]);
+	body->Init(serializedData["bodyData"]);
 	_tower = parent->FindComponent<TowerController>();
 	_tower.lock()->currentShot = gameObject;
+
 	if (!_tower.lock()->shotData.IsObject()) {
 		_tower.lock()->shotData = serializedData;
 	}
 }
 
+
 void ShotController::Update(float deltaTime) {
-	bool startAiming = false;
+
+
+
 	if (_shoot) {
 		
 		// enemy = std::make_shared<MyEngine::GameObject>(_tower.lock()->_target);

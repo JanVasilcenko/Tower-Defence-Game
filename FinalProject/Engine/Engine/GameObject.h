@@ -26,6 +26,7 @@ namespace MyEngine {
 		void Init(rapidjson::Value& data);
 		void Update(float);
 		void Render(sre::RenderPass&);
+		void RenderGUI();
 		void KeyEvent(SDL_Event&);
 		void OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold);
 		void OnCollisionEnd(ComponentPhysicsBody* other, b2Manifold* manifold);

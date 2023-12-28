@@ -16,11 +16,7 @@ namespace MyEngine {
 	void GameObject::Init(rapidjson::Value& data) {
 
 		auto engine = Engine::GetInstance();
-		
-		// _name = data["name"].GetString();
-		
-		
-		
+
 		if(data.HasMember("transform"))
 			transform = DeserializeTransform(data["transform"]);
 
@@ -59,6 +55,15 @@ namespace MyEngine {
 		for (auto& child : _children)
 			if (auto go = child.lock())
 				go->Render(renderPass);
+	}
+
+	void GameObject::RenderGUI() {
+		for (auto& component : _components)
+			component->RenderGUI();
+
+		for (auto& child : _children)
+			if (auto go = child.lock())
+				go->RenderGUI();
 	}
 
 	void GameObject::KeyEvent(SDL_Event& e) {

@@ -14,14 +14,19 @@ void TowerController::Init(rapidjson::Value& serializedData) {
 	gameObject->SetScale(glm::vec3(0.3));
 	gameObject->SetEulerAngles(glm::vec3(0));
 	gameObject->SetPosition(glm::vec3(0, 200, 0));
-
-	CreateTestEnemy(); // FOR TESTING
 }
 
 void TowerController::Update(float deltaTime) {
+
 	if (_canShoot && CheckForEnemies() ) {
 
 		SetTarget();
+
+
+	if (IsInactive) return;
+
+	if (CheckForEnemies() && _canShoot) {
+
 		Shoot(deltaTime);
 		currentShot = nullptr;
 		_target = nullptr;

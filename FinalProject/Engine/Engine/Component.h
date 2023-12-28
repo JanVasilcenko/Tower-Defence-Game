@@ -20,6 +20,7 @@ namespace MyEngine {
 		virtual void Init(rapidjson::Value& serializedData) {};
 		virtual void Update(float) {};
 		virtual void Render(sre::RenderPass& renderPass) {};
+		virtual void RenderGUI() {};
 		virtual void KeyEvent(SDL_Event&) {};
 		virtual void OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) {};
 		virtual void OnCollisionEnd(ComponentPhysicsBody* other, b2Manifold* manifold) {};
