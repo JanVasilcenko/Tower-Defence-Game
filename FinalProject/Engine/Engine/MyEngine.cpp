@@ -77,7 +77,9 @@ namespace MyEngine {
 	void Engine::Update(float deltaTime) {
 		++frame;
 		time += deltaTime;
-
+		/*for (auto& g : _gameObjects) {
+			std::cout << g.first << std::endl;
+		}*/
 		if (auto root = _root.lock())
 			root->Update(deltaTime);
 	}
@@ -115,7 +117,7 @@ namespace MyEngine {
 	}
 
 	void Engine::DestroyGameObjects() {
-		// INCREDIBLY ineffient way to destroy gameObjects
+		// INCREDIBLY inefficient way to destroy gameObjects
 		for (auto gameObject : _toBeDestroyed)
 			if(gameObject != nullptr)
 				_gameObjects.erase(gameObject->GetName());
@@ -194,6 +196,7 @@ namespace MyEngine {
 		if (!parent)
 			return std::shared_ptr<GameObject>(nullptr);
 
+		
 		auto ret = std::make_shared<GameObject>();
 		_gameObjects[name] = ret;
 		ret->_self = ret;
@@ -211,13 +214,6 @@ namespace MyEngine {
 
 		// make a temporary shared ptr in order to get the weak pointer we need
 		_toBeDestroyed.emplace_back(gameObject);
-	}
-
-	void Engine::DestroyAllGameObjects() {
-		for (auto& go : _gameObjects) {
-			if(go.second != nullptr && go.first != "root")
-				_toBeDestroyed.emplace_back(go.second.get());
-		}
 	}
 
 	void Engine::BeginContact(b2Contact* contact) {

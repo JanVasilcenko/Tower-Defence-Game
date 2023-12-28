@@ -16,9 +16,11 @@ namespace MyEngine {
 	void GameObject::Init(rapidjson::Value& data) {
 
 		auto engine = Engine::GetInstance();
-
-		_name = data["name"].GetString();
-
+		
+		// _name = data["name"].GetString();
+		
+		
+		
 		if(data.HasMember("transform"))
 			transform = DeserializeTransform(data["transform"]);
 
@@ -34,7 +36,7 @@ namespace MyEngine {
 		if (data.HasMember("children"))
 			for (auto& childData : data["children"].GetArray())
 			{
-				auto child = engine->CreateGameObject(childData["name"].GetString(), _self);
+				auto child = engine->CreateGameObject(GetName() + "_" + childData["name"].GetString(), _self);
 				child.lock()->Init(childData);
 			}
 	}
@@ -86,6 +88,18 @@ namespace MyEngine {
 	void GameObject::AddComponent(std::shared_ptr<Component> p_component) {
 		p_component->SetGameObject(_self);
 		_components.push_back(p_component);
+	}
+	/// <summary>
+	///  Removes the child object if it exists.
+	/// </summary>
+	/// <param name="child"></param>
+	void GameObject::RemoveChild(std::weak_ptr<GameObject> child) {
+		if (!child.lock()) return;
+
+		auto c_name = child.lock()->GetName();
+		auto tbr = std::remove_if(_children.begin(), _children.end(), [&c_name](auto& item) {return item.lock()->GetName() == c_name; });
+		_children.erase(tbr, _children.end());
+		
 	}
 
 	std::string GameObject::GetName() {

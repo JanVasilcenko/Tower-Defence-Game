@@ -14,8 +14,7 @@ void ShotController::Init(rapidjson::Value& serializedData) {
 	auto parent = gameObject->GetParent().lock();
 	if (!parent)
 		return;
-	// Set the first shot name to avoid duplictate names
-	gameObject->SetName(parent->GetName() + "_shot");
+
 	auto offset = gameObject->DeserializeVector(serializedData["offset"]);
 	_speed = serializedData["speed"].GetFloat();
 	original_position = parent->GetPosition() + offset;	
@@ -24,7 +23,6 @@ void ShotController::Init(rapidjson::Value& serializedData) {
 	if (serializedData.HasMember("rotation")) {
 		auto f = serializedData["rotation"].GetFloat();
 		gameObject->SetEulerAngles(glm::vec3(0.f, 0.f, f));
-
 	}
 	gameObject->SetPosition(original_position);
 
@@ -33,41 +31,57 @@ void ShotController::Init(rapidjson::Value& serializedData) {
 	 body->Init(serializedData["bodyData"]);
 	_tower = parent->FindComponent<TowerController>();
 	_tower.lock()->currentShot = gameObject;
-	_tower.lock()->shotData = serializedData;
+	if (!_tower.lock()->shotData.IsObject()) {
+		_tower.lock()->shotData = serializedData;
+	}
 }
 
 void ShotController::Update(float deltaTime) {
-
+	bool startAiming = false;
 	if (_shoot) {
-		Aim(_tower.lock()->_enemy);
-	}
+		
+		// enemy = std::make_shared<MyEngine::GameObject>(_tower.lock()->_target);
+		startAiming = true;
 
+	}
+	if(startAiming)
+		Aim(enemy);
 	if (_collision) {
 		
+		auto engine = MyEngine::Engine::GetInstance();
+		auto parent = GetGameObject().lock()->GetParent().lock();
+		engine->DestroyGameObject(this->GetGameObject().lock().get());
+		parent->RemoveChild(this->GetGameObject());
+		engine->DestroyGameObject(enemy.get());
+		parent->RemoveChild(enemy);
 	}
-	
-
-	// std::cout << "Uses IN SC: " << GetGameObject().use_count() << std::endl;
 }
 void ShotController::Aim(std::weak_ptr<MyEngine::GameObject> enemy) {
-	auto shot = GetGameObject();
+	auto shot = GetGameObject().lock();
+	auto target = enemy.lock();
+	if (!target) return;
 
-	glm::vec3 currentPosition = shot.lock()->GetPosition();
-	glm::vec3 targetPosition = enemy.lock()->GetPosition();
 
-	glm::vec2 direction = glm::normalize(targetPosition - currentPosition);
-	glm::vec2 velocity = direction * _speed;
+	glm::vec2 currentPosition = glm::vec2(shot->GetPosition());
+	glm::vec2 targetPosition = glm::vec2(target->GetPosition());
+	glm::vec2 direction = glm::normalize(targetPosition-glm::vec2(original_position));
+	glm::vec2 forward = glm::normalize(currentPosition);
 
-	shot.lock()->FindComponent<ComponentPhysicsBody>().lock()->setLinearVelocity(velocity);
+	float angle = glm::acos(glm::dot(forward, direction));
+	float rotation = angle+M_PI;
+	std::cout << rotation << std::endl;
+	glm::vec2 velocity = direction*1.f;
+	auto physics = shot->FindComponent<ComponentPhysicsBody>().lock();
+	physics->setTransform(glm::vec2(currentPosition.x,currentPosition.y)+velocity, rotation);
 }
 
 void ShotController::OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) {
-	if (other->GetGameObject().lock()->GetName() == "Enemy") {
-		_tower.lock()->destroyEnemy = true;
-		_tower.lock() = nullptr;
-		_shoot = false;
+	if (other->GetGameObject().lock()->GetName().find("Enemy") != std::string::npos) {
+		enemy = other->GetGameObject().lock();
+		
 		_collision = true;
-	} 
+	}
+ 
 }
 
 void ShotController::OnCollisionEnd(ComponentPhysicsBody* other, b2Manifold* manifold) { 

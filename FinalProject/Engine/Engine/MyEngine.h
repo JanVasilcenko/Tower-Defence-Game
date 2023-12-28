@@ -39,8 +39,6 @@ namespace MyEngine {
 		void DestroyGameObjects();
 		void Render();
 
-		void DestroyAllGameObjects(); // This is for testing - REMOVE AFTER
-
 		void AddToSpriteBatch(const sre::Sprite& sprite);
 
 		bool CompareSprites(sre::Sprite s1, sre::Sprite s2);

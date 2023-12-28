@@ -57,7 +57,7 @@ void ComponentPhysicsBody::CreateBody(b2BodyType bodyType, bool isSensor, glm::v
 		// see box2D documentation for more info on each type
 		bodyDef.type = bodyType;
 		bodyDef.position = b2Vec2(pos.x / physicsScale, pos.y / physicsScale);
-		bodyDef.angle = glm::radians(180.f);
+		bodyDef.angle = glm::radians(rot);
 
 		_body = _world->CreateBody(&bodyDef);
 	}
@@ -67,7 +67,6 @@ void ComponentPhysicsBody::CreateBody(b2BodyType bodyType, bool isSensor, glm::v
 		b2FixtureDef fixtureDef;
 		fixtureDef.shape = _shape;
 		fixtureDef.isSensor = isSensor;
-		
 		_fixture = _body->CreateFixture(&fixtureDef);
 	}
 	engine->RegisterPhysicsComponent(this);
@@ -106,6 +105,17 @@ void ComponentPhysicsBody::setLinearVelocity(glm::vec2 velocity) {
 		_body->SetAwake(true);
 	}
 	_body->SetLinearVelocity(v);
+}
+void ComponentPhysicsBody::setAngularVelocity(float32 w) {
+	_body->SetAngularVelocity(w);
+}
+
+void ComponentPhysicsBody::setTransform(glm::vec2 position, float32 angle) {
+	auto engine = MyEngine::Engine::GetInstance();
+	float physicsScale = engine->GetPhysicsScale();
+	b2Vec2 p{ position.x/physicsScale, position.y/physicsScale };
+
+	_body->SetTransform(p, angle);
 }
 
 void ComponentPhysicsBody::setGravityScale(float32 scale) {

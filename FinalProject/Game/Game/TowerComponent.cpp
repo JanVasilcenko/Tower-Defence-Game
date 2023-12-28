@@ -28,7 +28,7 @@ void TowerComponent::Init(rapidjson::Value& serializedData) {
 }
 
 void TowerComponent::Update(float deltaTime) {
-	if (GetGameObject().lock()->GetName() == "base") {
+	if (GetGameObject().lock()->GetName().find("base") != std::string::npos) {
 		_startAnimation = false;
 	}
 	if (_startAnimation) {

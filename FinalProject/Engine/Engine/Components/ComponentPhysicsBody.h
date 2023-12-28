@@ -24,6 +24,8 @@ public:
 	void setLinearVelocity(glm::vec2 velocity);
 	glm::vec2 getLinearVelocity();
 	void setGravityScale(float32 scale);
+	void setAngularVelocity(float32 velocity);
+	void setTransform(glm::vec2 position, float32 angle);
 
 private:
 	b2World* _world;

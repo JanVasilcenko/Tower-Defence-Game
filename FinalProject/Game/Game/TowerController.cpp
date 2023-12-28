@@ -19,32 +19,21 @@ void TowerController::Init(rapidjson::Value& serializedData) {
 }
 
 void TowerController::Update(float deltaTime) {
-	if (CheckForEnemies() && _canShoot) {
+	if (_canShoot && CheckForEnemies() ) {
+
+		SetTarget();
 		Shoot(deltaTime);
+		currentShot = nullptr;
+		_target = nullptr;
+		
 	}
 	if (_reload) {
 		Reload(deltaTime);
 	}
-	if (destroyEnemy) {
-
-		auto engine = MyEngine::Engine::GetInstance();
-		// engine->DestroyAllGameObjects();
-		
-		auto s = _enemy->FindComponent<ComponentRendererSprite>().lock();
-		s->SetSprite("towers", std::to_string(animation) + ".png");
-		s->SetScale(s->GetSprite()->getScale() * 0.3f);
-		animation++;
-		if (animation > 61) {
-			_enemy = nullptr;
-			destroyEnemy = false;
-			animation = 54;
-		}
-		
-	}
+	
+	
 	if(!destroyEnemy)
 		UpdateEnemy(deltaTime);
-
-	 std::cout << "Uses after: " << currentShot.use_count() << std::endl;
 }
 
 	
@@ -58,8 +47,6 @@ void TowerController::Shoot(float deltaTime) {
 
 	_canShoot = false;
 	_reload = true;
-	// MyEngine::Engine::GetInstance()->DestroyGameObject(currentShot.get());
-	
 }
 void TowerController::Reload(float deltaTime) {
 	// Check that every component's animation is finished
@@ -72,66 +59,91 @@ void TowerController::Reload(float deltaTime) {
 	_timer += deltaTime;
 	if (_timer >= _reloadTime) {
 		_timer = 0.0f;
+		GenerateNewShot();
+		_reload = false;
 		_canShoot = true;
 	}
-	// ADD NEW SHOT
-
-	/*auto engine = MyEngine::Engine::GetInstance();
-	auto gameObject = GetGameObject().lock();
-	auto new_shot = engine->CreateGameObject("shot" + std::to_string(shot_counter),gameObject).lock();*/
 
 }
 
-void TowerController::GenerateNewShot(glm::vec3 origin_pos) {
+void TowerController::GenerateNewShot() {
 	shot_counter++;
-	// MyEngine::Engine::GetInstance()->CreateGameObject(GetGameObject().lock()->GetName() + "_shot" + std::to_string(shot_counter));
-
-
+	auto gameObject = GetGameObject().lock();
+	auto new_shot = MyEngine::Engine::GetInstance()->CreateGameObject(gameObject->GetName() + "_shot" + std::to_string(shot_counter), gameObject).lock();
+	auto renderer = new_shot->CreateComponent<ComponentRendererSprite>().lock();
+	
+	renderer->SetSprite("towers", "35.png");
+	auto controller = new_shot->CreateComponent<ShotController>().lock();
+	controller->Init(this->shotData);
 }
 
 void TowerController::CreateTestEnemy() {
+	static int count = 0.0f;
 	auto engine = MyEngine::Engine::GetInstance();
 	auto parent = GetGameObject().lock();
 	if (!parent)
 		return;
-
-	auto enemy = engine->CreateGameObject("Enemy", parent).lock();
-	enemy->SetScale(parent->GetScale());
-	enemy->SetPosition(glm::vec3(-250.f,350.f, 0.f));
-	auto _renderer = enemy->CreateComponent<ComponentRendererSprite>().lock();
-	_renderer->SetSprite("towers", "49.png");
-	auto sprite = _renderer->GetSprite();
-	sprite->setScale(enemy->GetScale());
-	auto body = enemy->CreateComponent<ComponentPhysicsBody>().lock();
-	glm::vec2 size = sprite->getSpriteSize();
-	body->CreateBody(b2_kinematicBody, false, size *0.3f / 2.0f);
-	body->setLinearVelocity(glm::vec2(1.f, 0.f));
-	_enemy = enemy;
-	 engine->DestroyGameObject(enemy.get());
+	for (int i = 0; i < 8; ++i) {
+		auto enemy = engine->CreateGameObject("Enemy" + std::to_string(count), parent).lock();
+		enemy->SetScale(parent->GetScale());
+		enemy->SetPosition(glm::vec3((i*80)-250.f, 400.f, 0.f));
+		auto _renderer = enemy->CreateComponent<ComponentRendererSprite>().lock();
+		_renderer->SetSprite("towers", "49.png");
+		glm::vec2 size = _renderer->GetSprite()->getSpriteSize();
+		auto body = enemy->CreateComponent<ComponentPhysicsBody>().lock();
+		body->CreateBody(b2_kinematicBody, false, size * 0.3f / 2.0f);
+		/*body->setLinearVelocity(glm::vec2(-1.f, 0.f));
+		body->setAngularVelocity(1);*/
+		testEnemies.push_back(enemy);
+		// engine->DestroyGameObject(enemy.get());
+		count++;
+	}
+	
 	
 }
 
 void TowerController::UpdateEnemy(float deltaTime) {
-	static float rotation = 0.0f;
-	rotation += deltaTime * 50;
-	
-	if (_enemy == nullptr) {
-		//CreateTestEnemy();
-		return;
-	}		
 
-	_enemy->FindComponent<ComponentRendererSprite>().lock()->GetSprite()->setRotation(rotation);
-	
-	if (_enemy->GetPosition().x > 250) {
-		auto engine = MyEngine::Engine::GetInstance();
-		engine->DestroyGameObject(_enemy.get());
-		CreateTestEnemy();
-	}
+	//static float timer = 0.0f;
+	//timer += deltaTime;
+
+	//
+	//if (_enemy == nullptr && timer > 4.f) {
+	//	timer = 0.0f;
+	//	CreateTestEnemy();
+	//}
+	//if (_enemy == nullptr)
+	//	return;
+	//
+	//if (_enemy->GetPosition().x > 250) {
+	//	auto engine = MyEngine::Engine::GetInstance();
+	//	engine->DestroyGameObject(_enemy.get());
+	//	CreateTestEnemy();
+	//}
 }
 bool TowerController::CheckForEnemies() {
-	if (_enemy == nullptr) {
-		return false;
+	auto gameObject = GetGameObject().lock();
+	if (!gameObject) return false;
+
+	for (auto& e : testEnemies)
+	{
+		if (e.lock() != nullptr)
+			if (glm::distance(gameObject->GetPosition(), e.lock()->GetPosition()) < _range * 2) 
+				return true;
 	}
-	return glm::distance(GetGameObject().lock()->GetPosition(), _enemy->GetPosition()) < _range;
+	return false;
 }
+
+void TowerController::SetTarget() {
+	auto it = std::min_element(std::begin(testEnemies), std::end(testEnemies),
+		[&](std::weak_ptr<MyEngine::GameObject> a, std::weak_ptr<MyEngine::GameObject> b)
+		{
+			return glm::distance(a.lock()->GetPosition(), GetGameObject().lock()->GetPosition())
+				< glm::distance(b.lock()->GetPosition(), GetGameObject().lock()->GetPosition());
+		});
+	std::cout << it->lock()->GetName() << std::endl;
+	_target = it->lock();
+	testEnemies.erase(it);
+}
+
 
