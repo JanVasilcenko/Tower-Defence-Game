@@ -213,7 +213,6 @@ namespace MyEngine {
 		RouteFinder routeFinder = RouteFinder();
 		routeFinder.CalcualteRoutes(m_layout);
 		m_routes = routeFinder.GetRoutes();
-		std::cout << "Found x routes. x = " << m_routes.size() << std::endl;
 	}
 
 	std::vector<glm::dvec3> LevelLayoutComponent::GetWayPoints() 

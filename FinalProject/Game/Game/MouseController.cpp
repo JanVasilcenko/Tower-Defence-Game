@@ -58,6 +58,8 @@ namespace MyEngine {
 
     void MouseController::Init(rapidjson::Value& serializedData) 
     {
+        EventManager& eventManager = EventManager::getInstance();
+
         // read json stuff here
         auto engine = MyEngine::Engine::GetInstance();
 
@@ -65,13 +67,35 @@ namespace MyEngine {
 
         m_towerData = serializedData["types"].GetArray()[0];
 
+        // listen to buy success event
+
+        eventManager.startListening("BuySuccess", [this](const EventManager::EventData& data) {
+            MouseController::CreatePreTower();
+            });
+        
+
         //m_selectedTower = true;
         //m_preTower = engine->CreateGameObject("TEST", GetGameObject()).lock();
         //auto renderer = m_preTower->CreateComponent<ComponentRendererSprite>().lock();
         //renderer->SetSprite("tiles", "0.png", false, 99);
     }
 
-    // update spawned tower position in updates
+    void MouseController::CreatePreTower()
+    {
+        auto engine = Engine::GetInstance();
+
+        // it may be bad to have m_preTower as a shared pointer? Idk why but it may be better to have it
+        // as a weak pointer. Would be nice to know why
+        std::string towerName = "Fire_Tower" + std::to_string(m_towerCounter);
+        m_preTower = engine->CreateGameObject(towerName, GetGameObject()).lock();
+        m_towerCounter++;
+
+        m_preTower->Init(m_towerData);
+
+        m_preTower->SetPosition(glm::vec3(m_clickedPosition.x * engine->GetPhysicsScale(), m_clickedPosition.y * engine->GetPhysicsScale(), 0));
+
+        m_selectedTower = true;
+    }
 
     bool MouseController::ClickedObject()
     {
@@ -132,19 +156,13 @@ namespace MyEngine {
 
             if (m_objectMessage == "fire")
             {
-                // check for cash
+                // check for cash 
+                EventManager::EventData eventData;
+                EventManager& eventManager = EventManager::getInstance();
+                eventData.price = 100; // change it
+                eventManager.triggerEvent("BuyRequest", eventData);
 
-                // it may be bad to have m_preTower as a shared pointer? Idk why but it may be better to have it
-                // as a weak pointer. Would be nice to know why
-                std::string towerName = "Fire_Tower" + std::to_string(m_towerCounter);
-                m_preTower = engine->CreateGameObject(towerName, GetGameObject()).lock();
-                m_towerCounter++;
-
-                m_preTower->Init(m_towerData);
-
-                m_preTower->SetPosition(glm::vec3(m_clickedPosition.x * engine->GetPhysicsScale(), m_clickedPosition.y * engine->GetPhysicsScale(), 0));
-
-                m_selectedTower = true;
+                // hope for positive pingpong
             }
 
             // we clicked something
