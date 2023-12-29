@@ -98,7 +98,7 @@ namespace MyEngine {
 
 		auto bodyComponent = shotGUI->CreateComponent<ComponentPhysicsBody>().lock();
 		float bodySizeExtraFactor = 0.6f;
-		bodyComponent->CreateBody(b2_staticBody, false, glm::vec2(spriteSize.x * scalingFactor * bodySizeExtraFactor, spriteSize.y * scalingFactor * bodySizeExtraFactor));
+		bodyComponent->CreateBody(b2_staticBody, true, glm::vec2(spriteSize.x * scalingFactor * bodySizeExtraFactor, spriteSize.y * scalingFactor * bodySizeExtraFactor));
 		auto body = bodyComponent->GetBody();
 		
 		void* vp = static_cast<void*>(new std::string(type));

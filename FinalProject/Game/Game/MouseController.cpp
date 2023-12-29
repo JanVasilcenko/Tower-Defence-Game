@@ -137,7 +137,7 @@ namespace MyEngine {
                 // it may be bad to have m_preTower as a shared pointer? Idk why but it may be better to have it
                 // as a weak pointer. Would be nice to know why
                 std::string towerName = "Fire_Tower" + std::to_string(m_towerCounter);
-                m_preTower = engine->CreateGameObject(towerName).lock();
+                m_preTower = engine->CreateGameObject(towerName, GetGameObject()).lock();
                 m_towerCounter++;
 
                 m_preTower->Init(m_towerData);
