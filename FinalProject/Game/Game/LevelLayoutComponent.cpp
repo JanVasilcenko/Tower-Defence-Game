@@ -155,7 +155,9 @@ namespace MyEngine {
 			int randomSpriteIdx = rand() % spriteNames.size();  // Modulo to restrict the number of random values to be at most A.size()-1
 			std::string randomObject = spriteNames[randomSpriteIdx];
 
-			renderer->SetSprite(atlasName, randomObject, false, 1);
+			bool flipped = rand() % 2 > 0;
+
+			renderer->SetSprite(atlasName, randomObject, flipped, 1);
 		}
 	}
 
