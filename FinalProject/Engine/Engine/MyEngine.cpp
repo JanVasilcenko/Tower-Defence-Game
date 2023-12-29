@@ -43,11 +43,8 @@ namespace MyEngine {
 		_renderer.mouseEvent = [this](SDL_Event& event) { ProcessEvents(event); };
 		_renderer.setWindowSize(WIN_SIZE);
 
-		// TODO find out what they do
-		// I have no idea what these withThings do this is just a test for now
-		// one of them makes the windows size fixed - nice
+		// the window opengl flag disables rescaling
 		_renderer.init()
-			.withSdlInitFlags(SDL_INIT_EVERYTHING)
 			.withSdlWindowFlags(SDL_WINDOW_OPENGL);
 
 		// initialize b2
@@ -58,7 +55,7 @@ namespace MyEngine {
 		std::ifstream fis(sceneFile);
 		rapidjson::IStreamWrapper isw(fis);
 		rapidjson::Document document;
-		document.ParseStream(isw);
+		document.ParseStream<rapidjson::kParseCommentsFlag>(isw);
 
 		_gameObjects["root"] = std::make_shared<GameObject>();
 		_root = _gameObjects["root"];

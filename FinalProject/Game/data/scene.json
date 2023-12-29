@@ -108,22 +108,37 @@
                     {
                         "typeId": "LAYOUT",
                         "serializedData": {
+                            "maxWindowHeight": 651,
+                            /*
+                                Define the level layout in the "tilemap" field.
+                                - 0: no towers can be placed here
+                                - 1: path
+                                - 2: towers can be placed here
+                                MAKE SURE that the path is connected. Paths have to start on the left or bottom
+                                and end on the right or the top.
+                                Multiple paths can merge into one path.
+                                Paths cannot be split.
+                                Entries with 1 that are not rendered as such
+                                MAKE SURE that each row has the same length.
+                                KEEP IN MIND that the building GUI will be displayed in the bottom left corner
+                                and may overlap paths if a path is placed there.
+                            */
                             "tilemap": [
-                                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                                [ 1, 1, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                                [ 2, 1, 1, 1, 1, 1, 0, 0, 0, 0 ],
-                                [ 0, 0, 0, 1, 0, 1, 2, 0, 0, 0 ],
-                                [ 2, 0, 1, 1, 0, 1, 1, 0, 1, 1 ],
-                                [ 1, 1, 1, 0, 0, 0, 1, 1, 1, 0 ],
-                                [ 0, 0, 2, 0, 0, 2, 1, 0, 0, 0 ],
-                                [ 0, 0, 0, 0, 1, 1, 1, 0, 0, 0 ],
-                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0, 0 ],
-                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0, 0 ],
-                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0, 0 ],
-                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0, 0 ],
-                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0, 0 ],
-                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0, 0 ],
-                                [ 0, 0, 1, 0, 0, 0, 0, 0, 0, 0 ]
+                                [ 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+                                [ 1, 1, 0, 0, 0, 0, 0, 0, 0 ],
+                                [ 2, 1, 1, 1, 1, 1, 0, 0, 0 ],
+                                [ 0, 0, 0, 1, 0, 1, 2, 0, 0 ],
+                                [ 2, 0, 1, 1, 0, 1, 1, 1, 1 ],
+                                [ 1, 1, 1, 0, 0, 0, 1, 1, 0 ],
+                                [ 0, 0, 2, 0, 0, 2, 1, 0, 0 ],
+                                [ 0, 0, 0, 0, 1, 1, 1, 0, 0 ],
+                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0 ],
+                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0 ],
+                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0 ],
+                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0 ],
+                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0 ],
+                                [ 0, 0, 1, 1, 1, 0, 0, 0, 0 ],
+                                [ 0, 0, 1, 0, 0, 0, 0, 0, 0 ]
                             ]
                         }
                     }

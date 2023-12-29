@@ -65,10 +65,10 @@ namespace MyEngine {
 
         m_towerData = serializedData["types"].GetArray()[0];
 
-        m_selectedTower = true;
-        m_preTower = engine->CreateGameObject("TEST", GetGameObject()).lock();
-        auto renderer = m_preTower->CreateComponent<ComponentRendererSprite>().lock();
-        renderer->SetSprite("tiles", "0.png", false, 99);
+        //m_selectedTower = true;
+        //m_preTower = engine->CreateGameObject("TEST", GetGameObject()).lock();
+        //auto renderer = m_preTower->CreateComponent<ComponentRendererSprite>().lock();
+        //renderer->SetSprite("tiles", "0.png", false, 99);
     }
 
     // update spawned tower position in updates
@@ -97,7 +97,6 @@ namespace MyEngine {
         {
             b2Body* body = callback.m_fixture->GetBody();
             m_clickedPosition = body->GetPosition();
-            std::cout << m_clickedPosition.x << " " << m_clickedPosition.y << std::endl;
 
             std::string* ptrData = static_cast<std::string*>(body->GetUserData());
             m_objectMessage = *ptrData;
@@ -141,23 +140,9 @@ namespace MyEngine {
                 m_preTower = engine->CreateGameObject(towerName).lock();
                 m_towerCounter++;
 
-                // change tower children name so we do not get same name error
-                //auto children = m_towerData["children"].GetArray();
-
-                //for (auto& child : children)
-                //{
-                //    std::string name = towerName + "_" + child["name"].GetString();
-
-                //    child["name"].SetString(name);
-
-                //    std::cout << child["name"].GetString() << std::endl;
-                //}
-
                 m_preTower->Init(m_towerData);
 
                 m_preTower->SetPosition(glm::vec3(m_clickedPosition.x * engine->GetPhysicsScale(), m_clickedPosition.y * engine->GetPhysicsScale(), 0));
-
-                std::cout << m_preTower->GetName() << std::endl;
 
                 m_selectedTower = true;
             }
@@ -169,7 +154,6 @@ namespace MyEngine {
 
                 // tower is selected and now tile is clicked -> place tower
                 float physicsScale = engine->GetPhysicsScale();
-                std::cout << m_clickedPosition.x << " " << m_clickedPosition.y << std::endl;
 
                 auto screenPos = glm::vec3(m_clickedPosition.x * physicsScale, m_clickedPosition.y * physicsScale, 0);
                 
@@ -177,7 +161,6 @@ namespace MyEngine {
                 m_preTower->Update(0.0f); // update go once so that children position get updated corrects
                 if (m_towerCounter > 0) m_preTower->FindComponent<TowerController>().lock()->IsInactive = false;
                 
-
                 m_selectedTower = false;
             }
 

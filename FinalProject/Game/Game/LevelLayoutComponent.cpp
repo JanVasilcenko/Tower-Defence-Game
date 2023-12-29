@@ -28,31 +28,37 @@ namespace MyEngine {
 	{
 		auto engine = MyEngine::Engine::GetInstance();
 
-		std::string tilemap = "tilemap";
 		// read layout from json
+		std::string tilemap = "tilemap";
 		LevelLayoutComponent::ReadLayout(serializedData[tilemap.c_str()]);
 
-		// DONT LET DESIGNERS BREAK THE GAME; ENSURE THAT ALL ROWS ARE THE SAME LENGTH!!
-		// set window size according to layout size
+		// assert that layout has the correct form
+		int width = m_layout[0].size();
+		for (int i = 0; i < m_layout.size(); i++)
+		{
+			assert(width == m_layout[i].size() && "LayoutError: All the rows in the layout must have the same length");
+		}
 
-		float windowHeight = 600.0f; // let this be set in json
+		// read window height from json and calculate window width based on layout
+		int windowHeight = serializedData["maxWindowHeight"].GetInt();
 		float ratio = (float)(m_layout[0].size()) / (float)(m_layout.size());
 		int windowWidth = ratio * windowHeight;
-
 		engine->SetScreenSize(glm::vec2(windowWidth, windowHeight));
 
-		m_height = (m_layout.size()) * 32;
-		m_width = (m_layout[0].size()) * 32;
+		// calculate world size
+		m_height = (m_layout.size()) * m_tileSize;
+		m_width = (m_layout[0].size()) * m_tileSize;
 
 		m_Xoffset = m_tileSize/2;
 		m_Yoffset = m_tileSize/2;
 
 		engine->WORLD_SIZE = glm::vec2(m_width, m_height);
 		
+		// set size of view volume
 		auto camera = engine->GetCamera();
 		camera->setOrthographicProjection(m_height/2, 0, 1);
 		
-		// get routes
+		// find routes in layout read from json
 		LevelLayoutComponent::FindRoutes();
 
 		LevelLayoutComponent::RenderLayout(serializedData);
@@ -72,10 +78,6 @@ namespace MyEngine {
 		{
 			for (int j = 0; j < m_layout[0].size(); j++)
 			{
-				if (m_idCounter > 50)
-				{
-					int a = 0;
-				}
 
 				int tileIdx = m_layout[i][j];
 
