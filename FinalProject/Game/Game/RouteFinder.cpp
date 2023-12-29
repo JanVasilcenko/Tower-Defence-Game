@@ -6,13 +6,21 @@ void RouteFinder::CalcualteRoutes(std::vector<std::vector<int>> layout)
 	m_layout = layout;
 	// start points can only be in last row or the first colomn
 
+	// flag that makes sure that we do not create multiple paths if there are adjecent starting points
+	bool justFoundStartingPoint = false;
+	
 	// we start by going through the last row
 	for (int i = 0; i < layout[0].size(); i++)
 	{
 		m_recursiveOut.clear();
 
+
 		if (layout[layout.size()-1][i] == 1)
 		{
+			if (justFoundStartingPoint) continue;
+
+			justFoundStartingPoint = true;
+
 			// we found a new starting point
 			m_recursiveOut.push_back(glm::vec2(layout.size() - 1, i));
 
@@ -24,14 +32,25 @@ void RouteFinder::CalcualteRoutes(std::vector<std::vector<int>> layout)
 				m_routes.push_back(m_recursiveOut);
 			}
 		}
+		else
+		{
+			justFoundStartingPoint = false;
+		}
 	}
 
-	for (int j = 0; j < layout.size(); j++)
+	justFoundStartingPoint = false;
+	// go through the first col
+	// levae out bottom left corner because it is already included in the other routes
+	for (int j = 0; j < layout.size()-1; j++) 
 	{
 		m_recursiveOut.clear();
 
 		if (layout[j][0] == 1)
 		{
+			if (justFoundStartingPoint) continue;
+
+			justFoundStartingPoint = true;
+
 			// we found a new starting point
 			m_recursiveOut.push_back(glm::vec2(j, 0));
 
@@ -43,6 +62,10 @@ void RouteFinder::CalcualteRoutes(std::vector<std::vector<int>> layout)
 				m_routes.push_back(m_recursiveOut);
 			}
 
+		}
+		else
+		{
+			justFoundStartingPoint = false;
 		}
 	}
 }
@@ -73,28 +96,45 @@ bool RouteFinder::FindRouteRec(glm::vec2 current, glm::vec2 from)
 				if (j == 0) continue;
 
 				newY = y + j;
+
+				if (CheckNewPosition(newX, newY, from.x, from.y))
+				{
+					m_recursiveOut.push_back(glm::vec2(newX, newY));
+					bool success = RouteFinder::FindRouteRec(glm::vec2(newX, newY), current);
+					return true;
+				}
+
 			}
 		}
 
-		if (newY == from.y && newX == from.x) continue;
-		if (newX == m_layout.size() || newY == -1) continue;
-
-		if (m_layout[newX][newY] == 1)
+		if (CheckNewPosition(newX, newY, from.x, from.y))
 		{
 			m_recursiveOut.push_back(glm::vec2(newX, newY));
 			bool success = RouteFinder::FindRouteRec(glm::vec2(newX, newY), current);
-			
-			if (success)
-			{
-				return true;
-			}
+			return true;
 		}
+
 	}
 
 	//there is no adjacent paths
 	//Backtrack!!
 	m_recursiveOut.erase(m_recursiveOut.end() - 1);
 	return false;
+}
+
+bool RouteFinder::CheckNewPosition(int x, int y, int fromX, int fromY)
+{
+	if (y == fromY && x == fromX) return false;
+	if (x == m_layout.size() || y == -1) return false;
+
+	if (m_layout[x][y] == 1)
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
 }
 
 std::vector<std::vector<glm::vec2>> RouteFinder::GetRoutes()
