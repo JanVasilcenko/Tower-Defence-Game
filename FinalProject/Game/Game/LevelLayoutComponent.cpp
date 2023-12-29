@@ -84,16 +84,17 @@ namespace MyEngine {
 				glm::vec3 position = glm::vec3(m_Xoffset + m_tileSize * j - m_width / 2, m_height / 2 - i * m_tileSize - m_Yoffset, 0);
 
 				// render paths with just grass for now in case there is an invalid path in the json
-				int renderedTile = tileIdx;
-				if (tileIdx == 1)
-				{
-					renderedTile = 0;
-				}
+				//int renderedTile = tileIdx;
+				int renderedTile = 0;
+				//if (tileIdx == 1)
+				//{
+				//	renderedTile = 0;
+				//}
 
 				auto tile = LevelLayoutComponent::RenderTile(renderedTile, position, 0).lock();
 
 
-				if (tileIdx == 2)
+				if (tileIdx == 0)
 				{
 					// buildable
 					auto physicsBody = tile->CreateComponent<ComponentPhysicsBody>().lock();
@@ -108,26 +109,56 @@ namespace MyEngine {
 
 					std::string data = "tile";
 					body->SetUserData(vp);
+
+					int decorationAmount = rand() % 3;
+
+					LevelLayoutComponent::AddDecoration("decorations", tile, decorationAmount);
+
 				}
-				else if (tileIdx == 0)
+				else if (tileIdx == 2)
 				{
-					// grass tile + random objects
-					std::string objectName = tile->GetName() + "_decoration";
-					auto decorationGO = engine->CreateGameObject(objectName, tile).lock();
-					decorationGO->SetPosition(tile->GetPosition());
-
-					auto renderer = decorationGO->CreateComponent<ComponentRendererSprite>().lock();
-
-					std::vector<std::string> spriteNames = tile->FindComponent<ComponentRendererSprite>().lock()->GetSpriteNames("objects");
-					
-					int randomPos = std::rand() % spriteNames.size();  // Modulo to restrict the number of random values to be at most A.size()-1
-					std::string randomObject = spriteNames[randomPos];
-
-					renderer->SetSprite("objects", randomObject, false, 1);
+					LevelLayoutComponent::AddDecoration("obstacles", tile, 1);
 				}
 			}
 		}
 	}
+
+	void LevelLayoutComponent::AddDecoration(std::string atlasName, std::shared_ptr<GameObject> tile, int amount) 
+	{
+		auto engine = MyEngine::Engine::GetInstance();
+
+		for (int i = 0; i < amount; i++)
+		{
+
+			// random obstacles
+			std::string objectName = tile->GetName() + "_decoration" + std::to_string(i);
+			auto decorationGO = engine->CreateGameObject(objectName, tile).lock();
+			decorationGO->SetScale(glm::vec3(0.65f));
+
+			if (amount != 1)
+			{
+				glm::vec3 parentPosition = tile->GetPosition();
+				float randomX = -rand() % m_tileSize + m_tileSize / 2;
+				float randomY = -rand() % m_tileSize + m_tileSize/2;
+				glm::vec3 position = glm::vec3(parentPosition.x + randomX, parentPosition.y + randomY, 0);
+				decorationGO->SetPosition(position);
+			}
+			else
+			{
+				decorationGO->SetPosition(tile->GetPosition());
+			}
+
+			auto renderer = decorationGO->CreateComponent<ComponentRendererSprite>().lock();
+
+			std::vector<std::string> spriteNames = tile->FindComponent<ComponentRendererSprite>().lock()->GetSpriteNames(atlasName);
+
+			int randomSpriteIdx = rand() % spriteNames.size();  // Modulo to restrict the number of random values to be at most A.size()-1
+			std::string randomObject = spriteNames[randomSpriteIdx];
+
+			renderer->SetSprite(atlasName, randomObject, false, 1);
+		}
+	}
+
 
 	void LevelLayoutComponent::RenderPath()
 	{
@@ -180,6 +211,7 @@ namespace MyEngine {
 		RouteFinder routeFinder = RouteFinder();
 		routeFinder.CalcualteRoutes(m_layout);
 		m_routes = routeFinder.GetRoutes();
+		std::cout << "Found x routes. x = " << m_routes.size() << std::endl;
 	}
 
 	std::vector<glm::dvec3> LevelLayoutComponent::GetWayPoints() 

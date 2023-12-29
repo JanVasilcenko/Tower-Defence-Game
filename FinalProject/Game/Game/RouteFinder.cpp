@@ -101,7 +101,10 @@ bool RouteFinder::FindRouteRec(glm::vec2 current, glm::vec2 from)
 				{
 					m_recursiveOut.push_back(glm::vec2(newX, newY));
 					bool success = RouteFinder::FindRouteRec(glm::vec2(newX, newY), current);
-					return true;
+					if (success)
+					{
+						return true;
+					}
 				}
 
 			}
@@ -111,7 +114,11 @@ bool RouteFinder::FindRouteRec(glm::vec2 current, glm::vec2 from)
 		{
 			m_recursiveOut.push_back(glm::vec2(newX, newY));
 			bool success = RouteFinder::FindRouteRec(glm::vec2(newX, newY), current);
-			return true;
+			if (success)
+			{
+				return true;
+
+			}
 		}
 
 	}
