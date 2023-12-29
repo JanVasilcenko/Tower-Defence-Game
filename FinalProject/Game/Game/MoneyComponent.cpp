@@ -56,4 +56,25 @@ namespace MyEngine {
 	{
 		m_balance += increase;
 	}
+
+	void MoneyComponent::RenderGUI() {
+		bool open = true;
+
+		ImGui::SetNextWindowPos(ImVec2(0, 20));
+		ImGui::SetNextWindowSize(ImVec2(100, 20));
+		ImGui::SetNextWindowBgAlpha(0.0f);
+
+		ImGui::Begin("#MoneyText", &open,
+			ImGuiWindowFlags_NoTitleBar |
+			ImGuiWindowFlags_NoResize |
+			ImGuiWindowFlags_NoMove |
+			ImGuiWindowFlags_NoScrollbar |
+			ImGuiWindowFlags_NoSavedSettings |
+			ImGuiWindowFlags_NoInputs);
+
+		std::string displayText = "Coins: " + std::to_string(m_balance);
+
+		ImGui::Text(displayText.c_str());
+		ImGui::End();
+	}
 }
