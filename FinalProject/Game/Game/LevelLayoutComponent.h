@@ -8,8 +8,9 @@ namespace MyEngine {
 
 	private:
 		int m_idCounter = 0;
-		int m_offset = 16;
-		int m_tileSize = 32;
+		int m_Xoffset = 0;
+		int m_Yoffset = 0;
+		int m_tileSize = 32; // tiny bit smaller than it actually is to not have gaps between tiles
 		int m_height;
 		int m_width;
 

@@ -75,7 +75,9 @@ bool RouteFinder::FindRouteRec(glm::vec2 current, glm::vec2 from)
 				newY = y + j;
 			}
 		}
+
 		if (newY == from.y && newX == from.x) continue;
+		if (newX == m_layout.size() || newY == -1) continue;
 
 		if (m_layout[newX][newY] == 1)
 		{

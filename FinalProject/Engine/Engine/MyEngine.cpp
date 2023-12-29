@@ -22,10 +22,6 @@ namespace MyEngine {
 		_instance = this;
 	}
 
-	glm::vec2 Engine::GetScreenSize() const {
-		return WIN_SIZE;
-	}
-
 	void Engine::SetScreenSize(glm::vec2 size)
 	{
 		WIN_SIZE = size;
@@ -213,6 +209,7 @@ namespace MyEngine {
 		ret->_parent = p_parent;
 		ret->SetName(name);
 		ret->ResetTransform();
+
 		parent->AddChild(ret);
 
 		return _gameObjects[name];

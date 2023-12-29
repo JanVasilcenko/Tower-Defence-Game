@@ -35,18 +35,23 @@ namespace MyEngine {
 		// DONT LET DESIGNERS BREAK THE GAME; ENSURE THAT ALL ROWS ARE THE SAME LENGTH!!
 		// set window size according to layout size
 
-		float windowHeight = 500.0f;
-		int ratio = m_layout.size() / m_layout[0].size();
-		m_width = ratio * windowHeight;
-		m_height = windowHeight;
+		float windowHeight = 600.0f; // let this be set in json
+		float ratio = (float)(m_layout[0].size()) / (float)(m_layout.size());
+		int windowWidth = ratio * windowHeight;
 
-		float tileSizeFactor = m_tileSize * m_layout.size() / windowHeight;
+		engine->SetScreenSize(glm::vec2(windowWidth, windowHeight));
 
-		engine->SetScreenSize(glm::vec2(m_width, m_height));
+		m_height = (m_layout.size()) * 32;
+		m_width = (m_layout[0].size()) * 32;
 
-		m_width *= tileSizeFactor;
-		m_height *= tileSizeFactor;
+		m_Xoffset = m_tileSize/2;
+		m_Yoffset = m_tileSize/2;
 
+		engine->WORLD_SIZE = glm::vec2(m_width, m_height);
+		
+		auto camera = engine->GetCamera();
+		camera->setOrthographicProjection(m_height/2, 0, 1);
+		
 		// get routes
 		LevelLayoutComponent::FindRoutes();
 
@@ -54,11 +59,6 @@ namespace MyEngine {
 
 		LevelLayoutComponent::RenderPath();
 	}
-
-	// todo screen size / tile computation factor hmmm
-
-	// Do you guys think it makes sense, performance wise, 
-	// to have one large ground map that you render and then only the path and the builable spots on top?
 
 	void LevelLayoutComponent::RenderLayout(rapidjson::Value& serializedData)
 	{
@@ -79,7 +79,7 @@ namespace MyEngine {
 
 				int tileIdx = m_layout[i][j];
 
-				glm::vec3 position = glm::vec3(m_offset + m_tileSize * j - m_width / 2, m_height / 2 - i * m_tileSize - m_offset, 0);
+				glm::vec3 position = glm::vec3(m_Xoffset + m_tileSize * j - m_width / 2, m_height / 2 - i * m_tileSize - m_Yoffset, 0);
 
 				// render paths with just grass for now in case there is an invalid path in the json
 				int renderedTile = tileIdx;
@@ -131,7 +131,7 @@ namespace MyEngine {
 	{
 		// iterate over routes & create GOs for route tiles
 		// while doing that also fill routeWorldPoints
-		glm::vec2 screenSize = MyEngine::Engine::GetInstance()->GetScreenSize();
+		glm::vec2 screenSize = MyEngine::Engine::GetInstance()->WIN_SIZE;
 
 		for each (auto route in m_routes)
 		{
@@ -139,7 +139,7 @@ namespace MyEngine {
 
 			for each (glm::vec2 point in route)
 			{
-				glm::vec3 position = glm::vec3(m_offset + m_tileSize * point.y - m_width / 2, m_height / 2 - point.x * m_tileSize - m_offset, 0);
+				glm::vec3 position = glm::vec3(m_Xoffset + m_tileSize * point.y - m_width / 2, m_height / 2 - point.x * m_tileSize - m_Yoffset, 0);
 				worldPoints.push_back(position);
 
 				// this works fine for now, gotta find out what's up with the screen size
@@ -202,7 +202,7 @@ namespace MyEngine {
 
 		auto renderer = tile->CreateComponent<ComponentRendererSprite>().lock();
 		renderer->SetSprite("tiles", tileName, false, spriteOrder);
-		
+
 		tile->SetPosition(position);
 
 		return tile;

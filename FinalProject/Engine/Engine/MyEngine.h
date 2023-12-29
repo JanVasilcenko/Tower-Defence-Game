@@ -25,7 +25,8 @@ namespace MyEngine {
 		static Engine* GetInstance() { return _instance; }
 	public:
 
-		glm::vec2 WIN_SIZE = glm::vec2(5, 5); // this will be changed in the level layout
+		glm::vec2 WIN_SIZE = glm::vec2(50, 50); // this will be changed in the level layout
+		glm::vec2 WORLD_SIZE;
 
 		const float PHYSICS_FIXED_FRAME_TIME = 1 / 60.0f;
 		const int   PHYSICS_ITERATION_POSITION = 2;
@@ -51,9 +52,6 @@ namespace MyEngine {
 		float GetTimeElapsedMs() const { return 1000 * time_elapsed.count(); }
 		float GetTimeComputationMs() const { return 1000 * time_computation.count(); }
 
-		glm::vec2 GetScreenSize() const;
-		void SetScreenSize(glm::vec2 size);
-
 		int GetFrame() const { return frame; }
 		float GetTime() const { return time; }
 		sre::Camera* GetCamera() { return &_camera; };
@@ -68,6 +66,7 @@ namespace MyEngine {
 		std::weak_ptr<GameObject> GetGameObject(std::string name) { return _gameObjects[name]; }
 
 		void DestroyGameObject(GameObject* gameObject);
+		void SetScreenSize(glm::vec2 size);
 
 	private:
 		// scene graph
