@@ -59,12 +59,11 @@ void ShotController::Update(float deltaTime) {
 
 	if (_shoot) {
 		targetName = _tower.lock()->_targetID;
-		std::cout << "Message: The name of the target is " << targetName << std::endl;
 		_startAiming = true;
 		_initializeAim = true;
 		_shoot = false;
-
 	}
+
 	if (_startAiming && !_collision) {
 		auto& enemy = _waveSpawner.lock()->enemies[targetName];
 		if (!enemy.lock())
@@ -107,12 +106,14 @@ void ShotController::OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* m
 	if (!_collision && other->GetGameObject().lock()->GetName().find("Enemy") != std::string::npos) {
 		auto enemy = other->GetGameObject().lock();
 		auto controller = enemy->FindComponent<MinionController>().lock();
-		controller->Die();
-		auto itr = _waveSpawner.lock()->enemies.find(enemy->GetName());
-		if (itr != _waveSpawner.lock()->enemies.end()) {
-			_waveSpawner.lock()->enemies.erase(enemy->GetName());
+		controller->DealDamage(_damage);
+		if (controller->isDead) {
+			auto itr = _waveSpawner.lock()->enemies.find(enemy->GetName());
+			if (itr != _waveSpawner.lock()->enemies.end()) {
+				_waveSpawner.lock()->enemies.erase(enemy->GetName());
+			}
 		}
-
+		
 		_collision = true;
 	}
 	if (other->GetGameObject().lock()->GetName().find("shot") != std::string::npos) {

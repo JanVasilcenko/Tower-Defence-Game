@@ -83,13 +83,13 @@ void WaveSpawnerComponent::GenerateNewWave() {
 
 	newWave.spawnInterval = selectedTemplate.spawnInterval;
 
-	float healthScalingFactor = 1.0f + 0.10f * currentWaveIndex;
+	float healthScalingFactor = 1.0f + 0.1f * currentWaveIndex;
 	newWave.health = static_cast<int>(selectedTemplate.health * healthScalingFactor);
 
 	float speedScalingFactor = 1.0f + 0.05f * currentWaveIndex;
 	newWave.speed = std::min(selectedTemplate.speed * speedScalingFactor, 1.0f);
 
-	float coinsScalingFactor = 1.0f + 0.20f * currentWaveIndex;
+	float coinsScalingFactor = 1.0f + 0.10f * currentWaveIndex;
 	newWave.coinsToDropPerMinion = static_cast<int>(selectedTemplate.coinsToDropPerMinion * coinsScalingFactor);
 
 	float attackScalingFactor = 1.0f + 0.05f * currentWaveIndex;
@@ -192,7 +192,7 @@ std::pair<std::shared_ptr<MyEngine::GameObject>, std::vector<glm::dvec3>> WaveSp
 	auto minionGameObject = engine->CreateGameObject(GenerateRandomName(minionType), this->GetGameObject()).lock();
 
 	auto randomPath = SelectRandomPath();
-	spawnPoint = glm::vec3(randomPath.front().x - 1, randomPath.front().y, 0);  //Offset by 1
+	spawnPoint = glm::vec3(randomPath.front().x -5 , randomPath.front().y-5, 0);  //Offset by 1
 	minionGameObject->SetPosition(spawnPoint);
 
 	return { minionGameObject, randomPath };
@@ -260,7 +260,7 @@ void WaveSpawnerComponent::RenderGUI() {
 
 	ImVec2 displaySize = ImGui::GetIO().DisplaySize;
 
-	ImVec2 windowPos = ImVec2((displaySize.x + 400) / 2, 0);
+	ImVec2 windowPos = ImVec2((displaySize.x - 120) , 0);
 
 	ImGui::SetNextWindowPos(windowPos);
 	ImGui::SetNextWindowSize(ImVec2(500, 40));
@@ -278,7 +278,7 @@ void WaveSpawnerComponent::RenderGUI() {
 	if (waitingForNextWave && isGameActive) {
 		int remainingTime = static_cast<int>(waveDelayDuration - waveDelayTimer);
 		displayText += std::to_string(remainingTime) + "s";
-		displayText += "\nSkip: e";
+		displayText += "\nSkip: E";
 	}
 	else {
 		displayText += "~";

@@ -3,6 +3,7 @@
 #include "Engine/Components/ComponentRendererSprite.h"
 #include "Engine/MyEngine.h"
 
+
 void TowerComponent::Init(rapidjson::Value& serializedData) {
 
 	auto gameObject = GetGameObject().lock();
@@ -16,14 +17,11 @@ void TowerComponent::Init(rapidjson::Value& serializedData) {
 	auto parent = gameObject->GetParent().lock();
 	if (!parent)
 		return;
-	
-	// gameObject->SetName(parent->GetName() + "_" + gameObject->GetName());
 
 	_offset = gameObject->DeserializeVector(serializedData["offset"]);
 	original_position = parent->GetPosition() + _offset;
 	
 	gameObject->SetScale(parent->GetScale());
-	//gameObject->SetScale(glm::vec3(0.3f, 0.3f, 0.3f));
 	gameObject->SetPosition(original_position);
 	
 	_tower = parent->FindComponent<TowerController>();

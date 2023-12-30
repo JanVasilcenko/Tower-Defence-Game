@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/Component.h"
+#include "Engine/EventManager.h"
 
 
 class TowerController : public MyEngine::Component {
@@ -20,6 +21,7 @@ public:
 private:
 	std::weak_ptr<MyEngine::GameObject> waveSpawner;
 	std::string _type;
+	EventManager::ListenerID listenerID;
 	float _range;
 	float _reloadTime;
 	float _timer = 0.0f;
@@ -29,6 +31,7 @@ private:
 	void GenerateNewShot();
 	bool CheckForEnemies();
 	void SetTarget();
+	void DestroyTower();
 	
 	glm::vec2 t_move = glm::vec2(0.f, 0.f);
 	glm::vec2 s_move = glm::vec2(0.f, 0.f);

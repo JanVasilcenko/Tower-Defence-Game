@@ -5,27 +5,27 @@
                   "enemyCount": 4,
                   "spawnInterval": 0.5,
                   "health": 1,
-                  "speed": 0.8,
+                  "speed": 0.9,
 		  "minionAttack": 1,
-		  "coinsPerMinion": 1
+		  "coinsPerMinion": 2
                 },
                 {
                   "enemyType": "Orc",
                   "enemyCount": 2,
-                  "spawnInterval": 0.5,
+                  "spawnInterval": 0.7,
                   "health": 2,
                   "speed": 0.4,
 		  "minionAttack": 1,
-		  "coinsPerMinion": 1
+		  "coinsPerMinion": 5
                 },
                 {
                   "enemyType": "Fly",
                   "enemyCount": 2,
-                  "spawnInterval": 0.5,
+                  "spawnInterval": 0.7,
                   "health": 2,
-                  "speed": 0.7,
+                  "speed": 0.6,
 	  	  "minionAttack": 1,
-		  "coinsPerMinion": 1
+		  "coinsPerMinion": 5
                 },
                 {
                   "enemyType": "Slime",
@@ -34,7 +34,7 @@
                   "health": 1,
                   "speed": 0.5,
 		  "minionAttack": 1,
-		  "coinsPerMinion": 1
+		  "coinsPerMinion": 2
                 }
               ]
 }

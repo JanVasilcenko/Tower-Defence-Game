@@ -19,7 +19,7 @@ private:
 	int currentFrame = 0;
 	float frameTime = 0.1f;
 	float frameTimer = 0.0f;
-	bool isDead = false;
+	
 
 	//Navigation
 	std::vector<glm::dvec3> waypoints;
@@ -41,6 +41,8 @@ private:
 	EventManager::ListenerID listenerID;
 
 public:
+	bool isDead = false;
+
 	virtual void Update(float) override;
 	void SetupEnemy(std::string& enemyType, int health, float speed, int coinsToDrop, int minionAttack);
 	void MoveTowards(const glm::vec2& target, float deltaTime);
@@ -49,9 +51,9 @@ public:
 	void StopMovement();
 	void MinionPassed();
 	void SetWaypoints(const std::vector<glm::dvec3>& newWaypoints);
-	void OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) override;
 	void SetDeathAnimationFrame(int frameNumber);
 	void KeyEvent(SDL_Event& event);
 	void Die();
 	void DestroyMinion();
+	void DealDamage(int damage);
 };

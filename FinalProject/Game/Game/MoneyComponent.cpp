@@ -37,6 +37,9 @@ namespace MyEngine {
 			MoneyComponent::TryBuy(data.price);
 			});
 
+		eventManager.startListening("ResetGame", [this](const EventManager::EventData& data) {
+			m_balance = 200;
+			});
 	}
 
 	void MoneyComponent::TryBuy(int price)

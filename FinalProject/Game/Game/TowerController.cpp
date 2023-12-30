@@ -5,8 +5,15 @@
 #include "WaveSpawnerComponent.h"
 #include "TowerComponent.h"
 #include "ShotController.h"
+#include "Engine/EventManager.h"
 
 void TowerController::Init(rapidjson::Value& serializedData) {
+
+	EventManager& eventManager = EventManager::getInstance();
+	listenerID = EventManager::getInstance().startListening("GameOver", [this](const EventManager::EventData& data) {
+		DestroyTower();
+		});
+
 	_type = serializedData["type"].GetString();
 	_range = serializedData["range"].GetFloat();
 	_reloadTime = serializedData["reload time"].GetFloat();
@@ -14,8 +21,8 @@ void TowerController::Init(rapidjson::Value& serializedData) {
 	auto gameObject = GetGameObject().lock();
 	gameObject->ResetTransform();
 	gameObject->SetScale(glm::vec3(scale));
-	gameObject->SetEulerAngles(glm::vec3(0.f));
-	gameObject->SetPosition(glm::vec3(0.f, 200.f, 0.f));
+	gameObject->SetEulerAngles(glm::vec3(1));
+	gameObject->SetPosition(glm::vec3(1));
 
 	waveSpawner = MyEngine::Engine::GetInstance()->GetGameObject("_EnemySpawner");
 }
@@ -79,9 +86,6 @@ bool TowerController::CheckForEnemies() {
 	auto gameObject = GetGameObject().lock();
 	if (!gameObject) return false;
 	auto waveController = waveSpawner.lock()->FindComponent<WaveSpawnerComponent>().lock();
-	std::cout << "THIS IS IN CHECKING FOR ENEMIES" << '\n';
-	for (auto it = waveController->enemies.begin(); it != waveController->enemies.end(); ++it)
-		std::cout << it->first << " => " << it->second.lock() << '\n';
 	for (auto& e : waveController->enemies)
 	{
 		if (e.second.lock() != nullptr)
@@ -106,9 +110,6 @@ void TowerController::SetTarget() {
 		}
 	}
 
-	std::cout << "THIS IS IN TARGETING" << '\n';
-	for (auto it = waveController->enemies.begin(); it != waveController->enemies.end(); ++it)
-		std::cout << it->first << " => " << it->second.lock() << '\n';
 	if (waveController->enemies.size() <= 1) {
 		auto it = waveController->enemies.begin();
 	}
@@ -125,6 +126,22 @@ void TowerController::SetTarget() {
 	if (it->second.lock() != nullptr) {
 		_targetID = it->first;
 	}
+}
+
+void TowerController::DestroyTower() {
+	EventManager::getInstance().stopListening("GameOver", listenerID);
+	auto engine = MyEngine::Engine::GetInstance();
+	auto gameObject = GetGameObject().lock();
+	this->IsInactive = true;
+	for (auto& c : components) {
+		engine->DestroyGameObject(c.get());
+		gameObject->RemoveChild(c);
+	}
+	currentShot = nullptr;
+	this->components.clear();
+	auto waveComponent = waveSpawner.lock()->FindComponent<WaveSpawnerComponent>().lock();
+	waveComponent->enemies.clear();
+	engine->DestroyGameObject(GetGameObject().lock().get());
 }
 
 

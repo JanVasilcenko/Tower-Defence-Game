@@ -28,7 +28,7 @@
                                     "spawnInterval": 2.0,
                                     "health": 1,
                                     "speed": 0.7,
-                                    "minionAttack": 14,
+                                    "minionAttack": 1,
                                     "coinsPerMinion": 1
                                 },
                                 {
@@ -123,13 +123,13 @@
                     "components": [
                         {
                             "typeId": "LAYOUT",
-                            "serializedData": {
-                                "maxWindowHeight": 651,
-                                /*
+                          "serializedData": {
+                            "maxWindowHeight": 651,
+                            /*
                                 Define the level layout in the "tilemap" field.
-                                - 0: no towers can be placed here
+                                - 0: towers can be placed here
                                 - 1: path
-                                - 2: towers can be placed here
+                                - 2: no towers can be placed here
                                 MAKE SURE that the path is connected. Paths have to start on the left or bottom
                                 and end on the right or the top.
                                 Multiple paths can merge into one path.
@@ -139,22 +139,22 @@
                                 KEEP IN MIND that the building GUI will be displayed in the bottom left corner
                                 and may overlap paths if a path is placed there.
                             */
-                                "tilemap": [
-                                    [ 0, 0, 0, 2, 2, 0, 0, 0, 0 ],
-                                    [ 1, 1, 0, 2, 0, 0, 0, 0, 0 ],
-                                    [ 2, 1, 1, 1, 1, 1, 0, 0, 0 ],
-                                    [ 2, 0, 0, 1, 0, 1, 2, 2, 0 ],
-                                    [ 1, 0, 1, 1, 2, 1, 1, 1, 1 ],
-                                    [ 1, 1, 1, 0, 0, 0, 1, 2, 0 ],
-                                    [ 0, 0, 2, 0, 0, 2, 1, 0, 0 ],
-                                    [ 0, 0, 0, 0, 1, 1, 1, 0, 0 ],
-                                    [ 0, 0, 1, 1, 1, 0, 0, 0, 2 ],
-                                    [ 2, 0, 1, 0, 0, 0, 2, 0, 0 ],
-                                    [ 2, 0, 1, 1, 1, 0, 2, 2, 0 ],
-                                    [ 0, 0, 0, 0, 1, 0, 0, 2, 0 ],
-                                    [ 0, 0, 0, 1, 1, 0, 0, 0, 2 ]
-                                ]
-                            }
+                            "tilemap": [
+                              [ 0, 0, 0, 2, 2, 2, 0, 0, 2, 0, 0, 0, 0 ],
+                              [ 1, 1, 0, 2, 0, 0, 1, 1, 1, 1, 1, 1, 0 ],
+                              [ 0, 1, 1, 1, 0, 2, 1, 0, 0, 0, 0, 1, 0 ],
+                              [ 2, 0, 2, 1, 1, 0, 1, 2, 0, 0, 0, 1, 2 ],
+                              [ 1, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 2 ],
+                              [ 1, 1, 2, 0, 0, 0, 0, 2, 0, 1, 0, 1, 0 ],
+                              [ 0, 1, 2, 0, 0, 2, 0, 0, 1, 1, 0, 1, 0 ],
+                              [ 2, 1, 0, 0, 1, 1, 1, 1, 1, 0, 2, 1, 1 ],
+                              [ 0, 1, 0, 1, 1, 0, 2, 0, 1, 1, 0, 0, 0 ],
+                              [ 2, 1, 1, 1, 2, 0, 0, 0, 0, 1, 1, 2, 0 ],
+                              [ 2, 0, 2, 0, 2, 0, 2, 2, 0, 0, 1, 0, 0 ],
+                              [ 0, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2 ],
+                              [ 2, 2, 0, 1, 0, 2, 0, 2, 2, 2, 0, 2, 0 ]
+                            ]
+                          }
                         }
                     ],
                     "children": []
@@ -206,8 +206,9 @@
                                             {
                                                 "typeId": "TOWER_CONTROLLER",
                                                 "serializedData": {
-                                                    "type": "Fire",
-                                                    "range": 200,
+                                                  "type": "Fire",
+                                                    "scale": 0.2,
+                                                    "range": 150,
                                                     "reload time": 1.0
                                                 }
                                             }
@@ -284,7 +285,8 @@
                                                         "typeId": "SHOT_CONTROLLER",
                                                         "serializedData": {
                                                             "offset": [ 1, 15, 0 ],
-                                                            "rotation": 180,
+                                                          "rotation": 180,
+                                                            "damage": 1,
                                                             "speed": 5,
                                                             "typeId": "RIGIDBODY",
                                                             "bodyData": {
@@ -299,8 +301,9 @@
                                                         "typeId": "SPRITE_RENDERER",
                                                         "serializedData": {
                                                             "atlas": "towers",
-                                                            "sprite": "35.png",
-                                                            "order": 10
+                                                          "sprite": "35.png",
+                                                            "flipped": true,
+                                                            "order": 150
                                                         }
                                                     }
 

@@ -137,7 +137,7 @@ void MinionController::StopMovement() {
 void MinionController::MinionPassed() {
 	EventManager::EventData eventData;
 	EventManager& eventManager = EventManager::getInstance();
-	eventData.coinsToDrop = coinsToDrop;
+	eventData.coinsToDrop = 0;
 	eventData.minionDamage = attack;
 	eventManager.triggerEvent("MinionDied", eventData);
 	eventManager.triggerEvent("MinionPassed", eventData);
@@ -187,16 +187,14 @@ void MinionController::SetDeathAnimationFrame(int frameNumber) {
 	spriteRenderer->SetSprite("enemy", frameName, flip, 1);
 }
 
-void MinionController::OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) {
-	if (isDead) return;
-
-	//TODO detection of projectile and subtract hp
-
-	//TODO detection of end of the road -> player loses points
-}
 
 void MinionController::DestroyMinion() {
 	EventManager::getInstance().stopListening("GameOver", listenerID);
 	auto engine = MyEngine::Engine::GetInstance();
 	engine->DestroyGameObject(GetGameObject().lock().get());
+}
+
+void MinionController::DealDamage(int damage) {
+	hp -= damage;
+	if (hp <= 0) Die();
 }

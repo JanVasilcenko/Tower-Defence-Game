@@ -38,8 +38,13 @@ public:
     void triggerEvent(const std::string& eventName, const EventData& eventData) {
         auto it = listeners.find(eventName);
         if (it != listeners.end()) {
-            for (const auto& pair : it->second) {
-                pair.second(eventData);
+            auto tempListeners = it->second;
+
+            for (const auto& pair : tempListeners) {
+                auto listenerIt = it->second.find(pair.first);
+                if (listenerIt != it->second.end()) {
+                    listenerIt->second(eventData);
+                }
             }
         }
     }
