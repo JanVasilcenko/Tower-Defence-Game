@@ -12,14 +12,13 @@ public:
 	std::shared_ptr<MyEngine::GameObject> currentShot;
 	bool _canShoot = true;
 	bool _reload = false;
-	rapidjson::Value shotData;
-	std::vector<std::weak_ptr<MyEngine::GameObject>> testEnemies;
-	std::shared_ptr<MyEngine::GameObject> _target;
-	bool destroyEnemy = false;
+	rapidjson::Value* shotData;
+	std::string _targetID;
 	int shot_counter = 0;
 	bool IsInactive = true;
 
 private:
+	std::weak_ptr<MyEngine::GameObject> waveSpawner;
 	std::string _type;
 	float _range;
 	float _reloadTime;
@@ -34,10 +33,6 @@ private:
 	glm::vec2 t_move = glm::vec2(0.f, 0.f);
 	glm::vec2 s_move = glm::vec2(0.f, 0.f);
 	float timer = 0.0f;
-
-	// All test stuff - REMEMBER TO REMOVE
-	void CreateTestEnemy();
-	void UpdateEnemy(float);
 
 };
 

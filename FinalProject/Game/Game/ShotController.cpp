@@ -3,7 +3,10 @@
 #include "Engine/Components/ComponentRendererSprite.h"
 #include "Engine/Components/ComponentPhysicsBody.h"
 #include "Engine/MyEngine.h"
-
+#include "MinionController.h"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include <glm/gtx/compatibility.hpp>
 
 void ShotController::Init(rapidjson::Value& serializedData) {
 	auto gameObject = GetGameObject().lock();
@@ -13,76 +16,107 @@ void ShotController::Init(rapidjson::Value& serializedData) {
 
 	auto parent = gameObject->GetParent().lock();
 	if (!parent)
+		return;
 
-	auto offset = gameObject->DeserializeVector(serializedData["offset"]);
+	_tower = parent->FindComponent<TowerController>();
+
+
+	_offset = gameObject->DeserializeVector(serializedData["offset"]);
 	_speed = serializedData["speed"].GetFloat();
-	original_position = parent->GetPosition() + offset;	
-
+	_damage = serializedData["damage"].GetInt();
+	original_position = parent->GetPosition() + _offset;
+	_moveBody = true;
 	gameObject->SetScale(parent->GetScale());
-	if (serializedData.HasMember("rotation")) {
-		auto f = serializedData["rotation"].GetFloat();
-		gameObject->SetEulerAngles(glm::vec3(0.f, 0.f, f));
-	}
 	gameObject->SetPosition(original_position);
 
-	auto body = MyEngine::ComponentFactory::GetComponentOfType(serializedData["typeId"].GetString());
-	gameObject->AddComponent(body);
-	body->Init(serializedData["bodyData"]);
-	_tower = parent->FindComponent<TowerController>();
-	_tower.lock()->currentShot = gameObject;
+	auto bodyComponent = MyEngine::ComponentFactory::GetComponentOfType(serializedData["typeId"].GetString());
+	gameObject->AddComponent(bodyComponent);
+	bodyComponent->Init(serializedData["bodyData"]);
 
-	if (!_tower.lock()->shotData.IsObject()) {
-		_tower.lock()->shotData = serializedData;
+	_tower.lock()->currentShot = gameObject;
+	if ((_tower.lock()->shotData) == nullptr) {
+		 _tower.lock()->shotData = &serializedData;
+	}
+
+	if (auto wave = MyEngine::Engine::GetInstance()->GetGameObject("_EnemySpawner").lock()->FindComponent<WaveSpawnerComponent>().lock()) {
+		_waveSpawner = wave;
 	}
 }
 
 
 void ShotController::Update(float deltaTime) {
 
-
+	if (_tower.lock()->IsInactive) {
+		original_position = _tower.lock()->GetGameObject().lock()->GetPosition() + _offset;
+		GetGameObject().lock()->SetPosition(original_position);
+		return;
+	}
+	else if (_moveBody) {
+		auto body = GetGameObject().lock()->FindComponent<ComponentPhysicsBody>().lock();
+		body->setTransform(original_position, GetGameObject().lock()->GetEulerAngles().z);
+		_moveBody = false;
+	}
 
 	if (_shoot) {
-		
-		// enemy = std::make_shared<MyEngine::GameObject>(_tower.lock()->_target);
-		startAiming = true;
+		targetName = _tower.lock()->_targetID;
+		std::cout << "Message: The name of the target is " << targetName << std::endl;
+		_startAiming = true;
+		_initializeAim = true;
+		_shoot = false;
 
 	}
-	if(startAiming)
-		Aim(enemy);
+	if (_startAiming && !_collision) {
+		auto& enemy = _waveSpawner.lock()->enemies[targetName];
+		if (!enemy.lock())
+			_collision = true;
+		Aim(enemy.lock(), deltaTime);
+	}
+
 	if (_collision) {
-		
 		auto engine = MyEngine::Engine::GetInstance();
 		auto parent = GetGameObject().lock()->GetParent().lock();
 		engine->DestroyGameObject(this->GetGameObject().lock().get());
-		parent->RemoveChild(this->GetGameObject());
-		engine->DestroyGameObject(enemy.get());
-		parent->RemoveChild(enemy);
+		parent->RemoveChild(this->GetGameObject().lock());
 	}
 }
-void ShotController::Aim(std::weak_ptr<MyEngine::GameObject> enemy) {
+void ShotController::Aim(std::shared_ptr<MyEngine::GameObject> enemy, float deltaTime) {
+	
 	auto shot = GetGameObject().lock();
-	auto target = enemy.lock();
-	if (!target) return;
-
-
+	float rotation;
+	
+	if (!enemy) return;
 	glm::vec2 currentPosition = glm::vec2(shot->GetPosition());
-	glm::vec2 targetPosition = glm::vec2(target->GetPosition());
-	glm::vec2 direction = glm::normalize(targetPosition-glm::vec2(original_position));
-	glm::vec2 forward = glm::normalize(currentPosition);
+	glm::vec2 targetPosition = glm::vec2(enemy->GetPosition());
+	glm::vec2 direction = glm::normalize(targetPosition-currentPosition);
+	if (_initializeAim) {
+		
+		rotation = glm::atan(direction.y, direction.x) - glm::half_pi<float>();
 
-	float angle = glm::acos(glm::dot(forward, direction));
-	float rotation = angle+M_PI;
-	std::cout << rotation << std::endl;
-	glm::vec2 velocity = direction*1.f;
+		shot->SetEulerAngles(glm::vec3(0.f, 0.f, rotation));
+		_initializeAim = false;
+	}
+	
+	glm::vec2 velocity = direction*_speed;
 	auto physics = shot->FindComponent<ComponentPhysicsBody>().lock();
-	physics->setTransform(glm::vec2(currentPosition.x,currentPosition.y)+velocity, rotation);
+	physics->setTransform(glm::vec2(currentPosition.x,currentPosition.y)+velocity, shot->GetEulerAngles().z);
+	
 }
 
+
 void ShotController::OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) {
-	if (other->GetGameObject().lock()->GetName().find("Enemy") != std::string::npos) {
-		enemy = other->GetGameObject().lock();
-		
+	if (!_collision && other->GetGameObject().lock()->GetName().find("Enemy") != std::string::npos) {
+		auto enemy = other->GetGameObject().lock();
+		auto controller = enemy->FindComponent<MinionController>().lock();
+		controller->Die();
+		auto itr = _waveSpawner.lock()->enemies.find(enemy->GetName());
+		if (itr != _waveSpawner.lock()->enemies.end()) {
+			_waveSpawner.lock()->enemies.erase(enemy->GetName());
+		}
+
 		_collision = true;
+	}
+	if (other->GetGameObject().lock()->GetName().find("shot") != std::string::npos) {
+
 	}
  
 }

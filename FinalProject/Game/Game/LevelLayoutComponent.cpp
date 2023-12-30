@@ -96,7 +96,7 @@ namespace MyEngine {
 					// buildable
 					auto physicsBody = tile->CreateComponent<ComponentPhysicsBody>().lock();
 
-					physicsBody->CreateBody(b2_staticBody, false, glm::vec2(16.0f, 16.0f)); // make it sprite size dependend
+					physicsBody->CreateBody(b2_staticBody, true, glm::vec2(16.0f, 16.0f)); // make it sprite size dependend
 
 					b2Body* body = physicsBody->GetBody();
 

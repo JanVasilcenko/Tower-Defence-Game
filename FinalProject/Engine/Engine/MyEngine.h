@@ -25,7 +25,7 @@ namespace MyEngine {
 		static Engine* GetInstance() { return _instance; }
 	public:
 
-		glm::vec2 WIN_SIZE = glm::vec2(5, 5); // this will be changed in the level layout
+		glm::vec2 WIN_SIZE = glm::vec2(800, 600); // this will be changed in the level layout
 
 		const float PHYSICS_FIXED_FRAME_TIME = 1 / 60.0f;
 		const int   PHYSICS_ITERATION_POSITION = 2;

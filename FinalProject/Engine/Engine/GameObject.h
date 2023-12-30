@@ -33,7 +33,7 @@ namespace MyEngine {
 
 		void AddChild(std::shared_ptr<GameObject>);
 		void AddComponent(std::shared_ptr<Component>);
-		void RemoveChild(std::weak_ptr<GameObject>);
+		void RemoveChild(std::shared_ptr<GameObject>);
 
 		template<class T>
 		std::weak_ptr<T> CreateComponent() {

@@ -13,7 +13,7 @@
 #include "rapidjson/writer.h"
 
 #include "Engine/Components/ComponentPhysicsBody.h"
-
+#include "../Game/Game/WaveSpawnerComponent.h"
 namespace MyEngine {
 	Engine* Engine::_instance = nullptr;
 
@@ -90,9 +90,7 @@ namespace MyEngine {
 	void Engine::Update(float deltaTime) {
 		++frame;
 		time += deltaTime;
-		/*for (auto& g : _gameObjects) {
-			std::cout << g.first << std::endl;
-		}*/
+		
 		if (auto root = _root.lock())
 			root->Update(deltaTime);
 	}
@@ -202,7 +200,6 @@ namespace MyEngine {
 	}
 
 	std::weak_ptr<GameObject> Engine::CreateGameObject(std::string name, std::weak_ptr<GameObject> p_parent) {
-		
 		assert(_gameObjects.find(name) == _gameObjects.end() && "Cannot create two objects with same name");
 
 		auto parent = p_parent.lock();
@@ -227,6 +224,7 @@ namespace MyEngine {
 
 		// make a temporary shared ptr in order to get the weak pointer we need
 		_toBeDestroyed.emplace_back(gameObject);
+		
 	}
 
 	void Engine::BeginContact(b2Contact* contact) {

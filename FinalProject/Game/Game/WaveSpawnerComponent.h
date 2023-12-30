@@ -33,6 +33,7 @@ public:
 		int coinsToDropPerMinion;
 		int minionAttack;
 	};
+	std::map<std::string, std::weak_ptr<MyEngine::GameObject>> enemies;
 
 private:
 	float spawnInterval = 0.0f;

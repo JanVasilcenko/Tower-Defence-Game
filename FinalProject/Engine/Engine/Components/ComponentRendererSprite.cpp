@@ -17,6 +17,7 @@ void ComponentRendererSprite::Init(rapidjson::Value& serializedData) {
 	if (serializedData.HasMember("order"))
 	{
 		order = serializedData["order"].GetInt();
+		
 
 	}
 
@@ -45,7 +46,10 @@ void ComponentRendererSprite::SetSprite(std::string idAtlas, std::string idSprit
 	_atlas = MyEngine::ResourceManager::GetAtlas(idAtlas);
 	_sprite = _atlas->get(idSprite);
 	_sprite.setOrderInBatch(spriteOrder);
-	_sprite.setFlip({ flipped, false });
+	if (idSprite == "35.png")
+		_sprite.setFlip({ false, flipped });
+	else 
+		_sprite.setFlip({ flipped, false });
 }
 
 void ComponentRendererSprite::SetScale(glm::vec2 scale)

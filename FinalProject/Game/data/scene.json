@@ -166,16 +166,18 @@
                         "serializedData": {
                             "types": [
                                 {
-                                    "name": "Fire_Tower",
+                                  "name": "Fire_Tower",
+                                  
 
                                     "components": [
                                         {
                                             "typeId": "TOWER_CONTROLLER",
-                                            "serializedData": {
-                                                "type": "Fire",
-                                                "range": 200,
-                                                "reload time": 1.0
-                                            }
+                                          "serializedData": {
+                                            "type": "Fire",
+                                            "range": 200,
+                                            "reload time": 1.0,
+                                            "scale": 0.2
+                                          }
                                         }
                                     ],
                                     "children": [
@@ -245,32 +247,32 @@
                                         },
                                         {
                                             "name": "shot",
-                                            "components": [
-                                                {
-                                                    "typeId": "SHOT_CONTROLLER",
-                                                    "serializedData": {
-                                                        "offset": [ 1, 15, 0 ],
-                                                        "rotation": 180,
-                                                        "speed": 1.5,
-                                                        "typeId": "RIGIDBODY",
-                                                        "bodyData": {
-                                                            "bodyType": 2,
-                                                            "isSensor": false,
-                                                            "size": [ 6, 12 ],
-                                                            "gravity scale": 0
-                                                        }
-                                                    }
-                                                },
-                                                {
-                                                    "typeId": "SPRITE_RENDERER",
-                                                    "serializedData": {
-                                                        "atlas": "towers",
-                                                        "sprite": "35.png",
-                                                        "order": 10
-                                                    }
+                                          "components": [
+                                            {
+                                              "typeId": "SPRITE_RENDERER",
+                                              "serializedData": {
+                                                "atlas": "towers",
+                                                "sprite": "35.png",
+                                                "flipped": true,
+                                                "order": 150
+                                              }
+                                            },
+                                            {
+                                              "typeId": "SHOT_CONTROLLER",
+                                              "serializedData": {
+                                                "offset": [ 1, 15, 0 ],
+                                                "speed": 5,
+                                                "damage": 1,
+                                                "typeId": "RIGIDBODY",
+                                                "bodyData": {
+                                                  "bodyType": 2,
+                                                  "isSensor": false,
+                                                  "size": [ 6, 12 ],
+                                                  "gravity scale": 0
                                                 }
-
-                                            ],
+                                              }
+                                            }
+                                          ],
                                             "children": []
                                         }
                                     ]
