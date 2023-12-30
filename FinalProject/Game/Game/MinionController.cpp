@@ -3,11 +3,18 @@
 #include "Engine/Components/ComponentRendererSprite.h"
 #include "Engine/Components/ComponentPhysicsBody.h"
 #include "Engine/MyEngine.h"
+#include "Engine/EventManager.h"
 
-void MinionController::SetupEnemy(std::string& enemyType, int& health, float& speed) {
+void MinionController::SetupEnemy(std::string& enemyType, int health, float speed, int coinsToDrop, int minionAttack) {
+	listenerID = EventManager::getInstance().startListening("GameOver", [this](const EventManager::EventData& data) {
+		Die();
+	});
+
 	minionType = enemyType;
 	this->speed = speed;
 	this->hp = health;
+	this->coinsToDrop = coinsToDrop;
+	this->attack = minionAttack;
 
 	auto gameObject = GetGameObject().lock();
 	auto sharedSpriteRenderer = gameObject->CreateComponent<ComponentRendererSprite>().lock();
@@ -55,6 +62,7 @@ void MinionController::Update(float deltaTime) {
 		if (currentWaypointIndex == waypoints.size() - 1) {
 			hasReachedFinalWaypoint = true;
 			StopMovement();
+			MinionPassed();
 			return;
 		}
 		currentWaypointIndex++;
@@ -72,7 +80,6 @@ void MinionController::SetAnimation(Direction direction) {
 void MinionController::KeyEvent(SDL_Event& event) {
 	if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_SPACE)
 		Die();
-
 }
 
 void MinionController::UpdateAnimation(float deltaTime) {
@@ -83,8 +90,7 @@ void MinionController::UpdateAnimation(float deltaTime) {
 			currentFrame++;
 
 			if (currentFrame >= 6) {
-				auto engine = MyEngine::Engine::GetInstance();
-				engine->DestroyGameObject(GetGameObject().lock().get());
+				DestroyMinion();
 				return;
 			}
 
@@ -128,6 +134,17 @@ void MinionController::StopMovement() {
 	}
 }
 
+void MinionController::MinionPassed() {
+	EventManager::EventData eventData;
+	EventManager& eventManager = EventManager::getInstance();
+	eventData.coinsToDrop = coinsToDrop;
+	eventData.minionDamage = attack;
+	eventManager.triggerEvent("MinionDied", eventData);
+	eventManager.triggerEvent("MinionPassed", eventData);
+
+	DestroyMinion();
+}
+
 void MinionController::SetWaypoints(const std::vector<glm::dvec3>& newWaypoints) {
 	waypoints = newWaypoints;
 	currentWaypointIndex = 0;
@@ -139,6 +156,11 @@ void MinionController::Die() {
 	StopMovement();
 	currentFrame = 0;
 	frameTimer = 0.0f;
+
+	EventManager::EventData eventData;
+	EventManager& eventManager = EventManager::getInstance();
+	eventData.coinsToDrop = coinsToDrop;
+	eventManager.triggerEvent("MinionDied", eventData);
 
 	SetDeathAnimationFrame(currentFrame);
 }
@@ -166,7 +188,15 @@ void MinionController::SetDeathAnimationFrame(int frameNumber) {
 }
 
 void MinionController::OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) {
+	if (isDead) return;
+
 	//TODO detection of projectile and subtract hp
 
 	//TODO detection of end of the road -> player loses points
+}
+
+void MinionController::DestroyMinion() {
+	EventManager::getInstance().stopListening("GameOver", listenerID);
+	auto engine = MyEngine::Engine::GetInstance();
+	engine->DestroyGameObject(GetGameObject().lock().get());
 }

@@ -57,6 +57,15 @@ namespace MyEngine {
 				go->Render(renderPass);
 	}
 
+	void GameObject::RenderGUI() {
+		for (auto& component : _components)
+			component->RenderGUI();
+
+		for (auto& child : _children)
+			if (auto go = child.lock())
+				go->RenderGUI();
+	}
+
 	void GameObject::KeyEvent(SDL_Event& e) {
 		for (auto& component : _components)
 			component->KeyEvent(e);
