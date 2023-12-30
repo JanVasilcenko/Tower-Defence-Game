@@ -58,15 +58,44 @@ namespace MyEngine {
 
     void MouseController::Init(rapidjson::Value& serializedData) 
     {
+        EventManager& eventManager = EventManager::getInstance();
+
         // read json stuff here
         auto engine = MyEngine::Engine::GetInstance();
 
-        m_screenSize = engine->GetScreenSize();
+        m_screenSize = engine->WIN_SIZE;
 
         m_towerData = serializedData["types"].GetArray()[0];
+
+        // listen to buy success event
+
+        eventManager.startListening("BuySuccess", [this](const EventManager::EventData& data) {
+            MouseController::CreatePreTower();
+            });
+        
+
+        //m_selectedTower = true;
+        //m_preTower = engine->CreateGameObject("TEST", GetGameObject()).lock();
+        //auto renderer = m_preTower->CreateComponent<ComponentRendererSprite>().lock();
+        //renderer->SetSprite("tiles", "0.png", false, 99);
     }
 
-    // update spawned tower position in updates
+    void MouseController::CreatePreTower()
+    {
+        auto engine = Engine::GetInstance();
+
+        // it may be bad to have m_preTower as a shared pointer? Idk why but it may be better to have it
+        // as a weak pointer. Would be nice to know why
+        std::string towerName = "Fire_Tower" + std::to_string(m_towerCounter);
+        m_preTower = engine->CreateGameObject(towerName, GetGameObject()).lock();
+        m_towerCounter++;
+
+        m_preTower->Init(m_towerData);
+
+        m_preTower->SetPosition(glm::vec3(m_clickedPosition.x * engine->GetPhysicsScale(), m_clickedPosition.y * engine->GetPhysicsScale(), 0));
+
+        m_selectedTower = true;
+    }
 
     bool MouseController::ClickedObject()
     {
@@ -92,10 +121,10 @@ namespace MyEngine {
         {
             b2Body* body = callback.m_fixture->GetBody();
             m_clickedPosition = body->GetPosition();
+
             std::string* ptrData = static_cast<std::string*>(body->GetUserData());
             m_objectMessage = *ptrData;
 
-            std::cout << "Message: " << m_objectMessage << std::endl;
 
             // reset message if it is a tile and we place tower
             if (m_objectMessage == "canBuild" && m_selectedTower)
@@ -127,31 +156,13 @@ namespace MyEngine {
 
             if (m_objectMessage == "fire")
             {
-                // check for cash
+                // check for cash 
+                EventManager::EventData eventData;
+                EventManager& eventManager = EventManager::getInstance();
+                eventData.price = 100; // change it
+                eventManager.triggerEvent("BuyRequest", eventData);
 
-                // it may be bad to have m_preTower as a shared pointer? Idk why but it may be better to have it
-                // as a weak pointer. Would be nice to know why
-                std::string towerName = "Fire_Tower" + std::to_string(m_towerCounter);
-                m_preTower = engine->CreateGameObject(towerName).lock();
-                m_towerCounter++;
-
-                // change tower children name so we do not get same name error
-                //auto children = m_towerData["children"].GetArray();
-
-                //for (auto& child : children)
-                //{
-                //    std::string name = towerName + "_" + child["name"].GetString();
-
-                //    child["name"].SetString(name);
-
-                //    std::cout << child["name"].GetString() << std::endl;
-                //}
-
-                m_preTower->Init(m_towerData);
-
-                m_preTower->SetPosition(glm::vec3(m_mousePosition.x * engine->GetPhysicsScale(), m_mousePosition.y * engine->GetPhysicsScale(), 0));
-
-                m_selectedTower = true;
+                // hope for positive pingpong
             }
 
             // we clicked something
@@ -160,11 +171,14 @@ namespace MyEngine {
                 if (!m_selectedTower) return;
 
                 // tower is selected and now tile is clicked -> place tower
-                std::cout << "Position " << m_clickedPosition.x << " " << m_clickedPosition.y << std::endl;
                 float physicsScale = engine->GetPhysicsScale();
+
                 auto screenPos = glm::vec3(m_clickedPosition.x * physicsScale, m_clickedPosition.y * physicsScale, 0);
+                
                 m_preTower->SetPosition(screenPos);
-                m_preTower->FindComponent<TowerController>().lock()->IsInactive = false;
+                m_preTower->Update(0.0f); // update go once so that children position get updated corrects
+                if (m_towerCounter > 0) m_preTower->FindComponent<TowerController>().lock()->IsInactive = false;
+                
                 m_selectedTower = false;
             }
 
@@ -177,11 +191,9 @@ namespace MyEngine {
         {
             auto engine = Engine::GetInstance();
             float physicsScale = engine->GetPhysicsScale(); // what is this??
-
-            // weirdest thing
-            // whats that -160???
-            // I have to make the 320 (tilesize * #tiles) / screenHeight, screenwidth somehow accessable
-            m_mousePosition = b2Vec2(event.motion.x * (320.0f / 500.0f) - 160, 160 - event.motion.y * (320.0f / 500.0f));
+            
+            // mouseposition has to be recalculated based on screen size vs world size
+            m_mousePosition = b2Vec2(event.motion.x * (engine->WORLD_SIZE.x / engine->WIN_SIZE.x) - engine->WORLD_SIZE.x/2, engine->WORLD_SIZE.y/2 - event.motion.y * (engine->WORLD_SIZE.y / engine->WIN_SIZE.y));
             m_mousePosition = b2Vec2(m_mousePosition.x / physicsScale, m_mousePosition.y / physicsScale);
 
             if (m_selectedTower)

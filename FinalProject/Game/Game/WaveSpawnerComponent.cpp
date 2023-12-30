@@ -258,7 +258,11 @@ void WaveSpawnerComponent::Reset() {
 void WaveSpawnerComponent::RenderGUI() {
 	bool open = true;
 
-	ImGui::SetNextWindowPos(ImVec2(500, 000));
+	ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+
+	ImVec2 windowPos = ImVec2((displaySize.x + 400) / 2, 0);
+
+	ImGui::SetNextWindowPos(windowPos);
 	ImGui::SetNextWindowSize(ImVec2(500, 40));
 	ImGui::SetNextWindowBgAlpha(0.0f);
 

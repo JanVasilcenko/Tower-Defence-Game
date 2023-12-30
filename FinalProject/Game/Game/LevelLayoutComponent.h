@@ -4,12 +4,12 @@
 namespace MyEngine {
 
 	class LevelLayoutComponent : public MyEngine::Component {
-		void Init(rapidjson::Value&) override;
 
 	private:
 		int m_idCounter = 0;
-		int m_offset = 16;
-		int m_tileSize = 32;
+		int m_Xoffset = 0;
+		int m_Yoffset = 0;
+		int m_tileSize = 31; // 1 px smaller to avoid gaps
 		int m_height;
 		int m_width;
 
@@ -24,8 +24,10 @@ namespace MyEngine {
 		void RenderPath();
 		void ReadLayout(rapidjson::Value& jsonArray);
 		std::weak_ptr<GameObject> RenderTile(int spriteID, glm::vec3 position, int spriteOrder);
-	
+		void AddDecoration(std::string atlasName, std::shared_ptr<GameObject> tile, int amount);
+
 	public:
+		void Init(rapidjson::Value&) override;
 		std::vector<glm::dvec3> GetWayPoints();
 
 	};

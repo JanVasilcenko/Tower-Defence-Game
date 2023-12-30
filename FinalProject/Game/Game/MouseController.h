@@ -6,9 +6,6 @@ namespace MyEngine {
 
 	class MouseController : public MyEngine::Component {
 	private:
-		void Init(rapidjson::Value& serializedData) override;
-		void KeyEvent(SDL_Event&) override;
-
 		glm::vec2 m_screenSize;
 		b2Vec2 m_mousePosition;
 		b2Vec2 m_clickedPosition;
@@ -22,7 +19,12 @@ namespace MyEngine {
 		rapidjson::Value m_towerData;
 
 		bool ClickedObject();
+		void CreatePreTower();
 
+		EventManager::ListenerID listenerID;
+	
 	public:
+		void Init(rapidjson::Value& serializedData) override;
+		void KeyEvent(SDL_Event&) override;
 	};
 }

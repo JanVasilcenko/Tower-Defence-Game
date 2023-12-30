@@ -79,210 +79,242 @@
                     }
                 ]
             },
-            {
-                "name": "camera",
-                "transform": {
-                    "position": [ 0, 0, 0 ],
-                    "rotation": [ 0, 0, 0 ],
-                    "scale": [ 1, 1, 1 ]
-                },
-                "components": [
-                    {
-                        "typeId": "CAMERA",
-                        "serializedData": {
-                            "projectionType": 0,
-                            "projectionParams": [ 160, -1, 1 ]
-                        }
-                    }
-                ],
-                "children": []
-            },
-            {
-                "name": "layout",
-                "transform": {
-                    "position": [ 0, 0, 0 ],
-                    "rotation": [ 0, 0, 0 ],
-                    "scale": [ 1, 1, 1 ]
-                },
-                "components": [
-                    {
-                        "typeId": "LAYOUT",
-                        "serializedData": {
-                            "tilemap": [
-                                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                                [ 1, 1, 1, 0, 0, 0, 0, 0, 0, 0 ],
-                                [ 0, 2, 1, 1, 1, 1, 1, 1, 0, 0 ],
-                                [ 0, 0, 0, 0, 0, 1, 0, 1, 2, 0 ],
-                                [ 0, 2, 0, 1, 1, 1, 0, 1, 1, 0 ],
-                                [ 1, 1, 1, 1, 0, 0, 0, 0, 1, 1 ],
-                                [ 0, 0, 0, 2, 0, 0, 0, 2, 1, 0 ],
-                                [ 0, 0, 0, 0, 0, 1, 1, 1, 1, 0 ],
-                                [ 0, 0, 0, 0, 0, 1, 2, 0, 0, 0 ],
-                                [ 0, 0, 0, 1, 1, 1, 0, 0, 0, 0 ]
-                            ]
-                        }
-                    }
-                ],
-                "children": []
-            },
-            {
-                "name": "buildGUI",
-                "transform": {
-                    "position": [ 0, 0, 0 ],
-                    "rotation": [ 0, 0, 0 ],
-                    "scale": [ 1, 1, 1 ]
-                },
-                "components": [
-                    {
-                        "typeId": "SPRITE_RENDERER",
-                        "serializedData": {
-                            "atlas": "SINGLE",
-                            "sprite": "towerBuildGUI",
-                            "flipped": false,
-                            "order": 99
-                        }
+                {
+                    "name": "MoneyComponent",
+                    "transform": {
+                        "position": [ 100, 100, 0 ],
+                        "rotation": [ 0, 0, 0 ],
+                        "scale": [ 1, 1, 1 ]
                     },
-                    {
-                        "typeId": "BUILD_GUI",
-                        "serializedData": {
-
+                    "components": [
+                        {
+                            "typeId": "MONEY_COMPONENT",
+                            "serializedData": {
+                                "balance": 200
+                            }
                         }
-                    }
-
-                ],
-                "children": []
-            },
-
-            {
-                "name": "mouse",
-                "transform": {
-                    "position": [ 0, 0, 0 ],
-                    "rotation": [ 0, 0, 0 ],
-                    "scale": [ 1, 1, 1 ]
+                    ]
                 },
-                "components": [
-                    {
-                        "typeId": "MOUSE_CONTROLLER",
-                        "serializedData": {
-                            "types": [
-                                {
-                                  "name": "Fire_Tower",
-                                  
+                {
+                    "name": "camera",
+                    "transform": {
+                        "position": [ 0, 0, 0 ],
+                        "rotation": [ 0, 0, 0 ],
+                        "scale": [ 1, 1, 1 ]
+                    },
+                    "components": [
+                        {
+                            "typeId": "CAMERA",
+                            "serializedData": {
+                                "projectionType": 0,
+                                "projectionParams": [ 160, -1, 1 ]
+                            }
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "layout",
+                    "transform": {
+                        "position": [ 0, 0, 0 ],
+                        "rotation": [ 0, 0, 0 ],
+                        "scale": [ 1, 1, 1 ]
+                    },
+                    "components": [
+                        {
+                            "typeId": "LAYOUT",
+                            "serializedData": {
+                                "maxWindowHeight": 651,
+                                /*
+                                Define the level layout in the "tilemap" field.
+                                - 0: no towers can be placed here
+                                - 1: path
+                                - 2: towers can be placed here
+                                MAKE SURE that the path is connected. Paths have to start on the left or bottom
+                                and end on the right or the top.
+                                Multiple paths can merge into one path.
+                                Paths cannot be split.
+                                Entries with 1 that are not rendered as such
+                                MAKE SURE that each row has the same length.
+                                KEEP IN MIND that the building GUI will be displayed in the bottom left corner
+                                and may overlap paths if a path is placed there.
+                            */
+                                "tilemap": [
+                                    [ 0, 0, 0, 2, 2, 0, 0, 0, 0 ],
+                                    [ 1, 1, 0, 2, 0, 0, 0, 0, 0 ],
+                                    [ 2, 1, 1, 1, 1, 1, 0, 0, 0 ],
+                                    [ 2, 0, 0, 1, 0, 1, 2, 2, 0 ],
+                                    [ 1, 0, 1, 1, 2, 1, 1, 1, 1 ],
+                                    [ 1, 1, 1, 0, 0, 0, 1, 2, 0 ],
+                                    [ 0, 0, 2, 0, 0, 2, 1, 0, 0 ],
+                                    [ 0, 0, 0, 0, 1, 1, 1, 0, 0 ],
+                                    [ 0, 0, 1, 1, 1, 0, 0, 0, 2 ],
+                                    [ 2, 0, 1, 0, 0, 0, 2, 0, 0 ],
+                                    [ 2, 0, 1, 1, 1, 0, 2, 2, 0 ],
+                                    [ 0, 0, 0, 0, 1, 0, 0, 2, 0 ],
+                                    [ 0, 0, 0, 1, 1, 0, 0, 0, 2 ]
+                                ]
+                            }
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "buildGUI",
+                    "transform": {
+                        "position": [ 0, 0, 0 ],
+                        "rotation": [ 0, 0, 0 ],
+                        "scale": [ 1, 1, 1 ]
+                    },
+                    "components": [
+                        {
+                            "typeId": "SPRITE_RENDERER",
+                            "serializedData": {
+                                "atlas": "SINGLE",
+                                "sprite": "towerBuildGUI",
+                                "flipped": false,
+                                "order": 99
+                            }
+                        },
+                        {
+                            "typeId": "BUILD_GUI",
+                            "serializedData": {
 
-                                    "components": [
-                                        {
-                                            "typeId": "TOWER_CONTROLLER",
-                                          "serializedData": {
-                                            "type": "Fire",
-                                            "range": 200,
-                                            "reload time": 1.0,
-                                            "scale": 0.2
-                                          }
-                                        }
-                                    ],
-                                    "children": [
-                                        {
-                                            "name": "base",
-                                            "components": [
-                                                {
-                                                    "typeId": "SPRITE_RENDERER",
-                                                    "serializedData": {
-                                                        "atlas": "towers",
-                                                        "sprite": "13.png",
-                                                        "order": 110
-                                                    }
-                                                },
+                            }
+                        }
 
-                                                {
-                                                    "typeId": "TOWER_COMPONENT",
-                                                    "serializedData": {
-                                                        "offset": [ 2, 0, 0 ]
-                                                    }
-                                                }
-                                            ],
-                                            "children": []
-                                        },
-                                        {
-                                            "name": "front",
-                                            "components": [
+                    ],
+                    "children": []
+                },
 
-                                                {
-                                                    "typeId": "SPRITE_RENDERER",
-                                                    "serializedData": {
-                                                        "atlas": "towers",
-                                                        "sprite": "11.png",
-                                                        "order": 110
-                                                    }
-                                                },
-                                                {
-                                                    "typeId": "TOWER_COMPONENT",
-                                                    "serializedData": {
-                                                        "offset": [ 0, 0, 0 ],
-                                                        "speed": 1
-                                                    }
-                                                }
-                                            ],
-                                            "children": []
-                                        },
-                                        {
-                                            "name": "back",
-                                            "components": [
-                                                {
-                                                    "typeId": "SPRITE_RENDERER",
-                                                    "serializedData": {
-                                                        "atlas": "towers",
-                                                        "sprite": "10.png",
-                                                        "order": 110
-                                                    }
-                                                },
-                                                {
-                                                    "typeId": "TOWER_COMPONENT",
-                                                    "serializedData": {
-                                                        "offset": [ 0, 5, 0 ],
-                                                        "speed": 1
-                                                    }
-                                                }
-                                            ],
-                                            "children": []
-                                        },
-                                        {
-                                            "name": "shot",
-                                          "components": [
+                {
+                    "name": "mouse",
+                    "transform": {
+                        "position": [ 0, 0, 0 ],
+                        "rotation": [ 0, 0, 0 ],
+                        "scale": [ 1, 1, 1 ]
+                    },
+                    "components": [
+                        {
+                            "typeId": "MOUSE_CONTROLLER",
+                            "serializedData": {
+                                "types": [
+                                    {
+                                        "name": "Fire_Tower",
+
+                                        "components": [
                                             {
-                                              "typeId": "SPRITE_RENDERER",
-                                              "serializedData": {
-                                                "atlas": "towers",
-                                                "sprite": "35.png",
-                                                "flipped": true,
-                                                "order": 150
-                                              }
+                                                "typeId": "TOWER_CONTROLLER",
+                                                "serializedData": {
+                                                    "type": "Fire",
+                                                    "range": 200,
+                                                    "reload time": 1.0
+                                                }
+                                            }
+                                        ],
+                                        "children": [
+                                            {
+                                                "name": "base",
+                                                "components": [
+                                                    {
+                                                        "typeId": "SPRITE_RENDERER",
+                                                        "serializedData": {
+                                                            "atlas": "towers",
+                                                            "sprite": "13.png",
+                                                            "order": 110
+                                                        }
+                                                    },
+
+                                                    {
+                                                        "typeId": "TOWER_COMPONENT",
+                                                        "serializedData": {
+                                                            "offset": [ 2, 0, 0 ]
+                                                        }
+                                                    }
+                                                ],
+                                                "children": []
                                             },
                                             {
-                                              "typeId": "SHOT_CONTROLLER",
-                                              "serializedData": {
-                                                "offset": [ 1, 15, 0 ],
-                                                "speed": 5,
-                                                "damage": 1,
-                                                "typeId": "RIGIDBODY",
-                                                "bodyData": {
-                                                  "bodyType": 2,
-                                                  "isSensor": false,
-                                                  "size": [ 6, 12 ],
-                                                  "gravity scale": 0
-                                                }
-                                              }
+                                                "name": "front",
+                                                "components": [
+
+                                                    {
+                                                        "typeId": "SPRITE_RENDERER",
+                                                        "serializedData": {
+                                                            "atlas": "towers",
+                                                            "sprite": "11.png",
+                                                            "order": 110
+                                                        }
+                                                    },
+                                                    {
+                                                        "typeId": "TOWER_COMPONENT",
+                                                        "serializedData": {
+                                                            "offset": [ 0, 0, 0 ],
+                                                            "speed": 1
+                                                        }
+                                                    }
+                                                ],
+                                                "children": []
+                                            },
+                                            {
+                                                "name": "back",
+                                                "components": [
+                                                    {
+                                                        "typeId": "SPRITE_RENDERER",
+                                                        "serializedData": {
+                                                            "atlas": "towers",
+                                                            "sprite": "10.png",
+                                                            "order": 110
+                                                        }
+                                                    },
+                                                    {
+                                                        "typeId": "TOWER_COMPONENT",
+                                                        "serializedData": {
+                                                            "offset": [ 0, 5, 0 ],
+                                                            "speed": 1
+                                                        }
+                                                    }
+                                                ],
+                                                "children": []
+                                            },
+                                            {
+                                                "name": "shot",
+                                                "components": [
+                                                    {
+                                                        "typeId": "SHOT_CONTROLLER",
+                                                        "serializedData": {
+                                                            "offset": [ 1, 15, 0 ],
+                                                            "rotation": 180,
+                                                            "speed": 5,
+                                                            "typeId": "RIGIDBODY",
+                                                            "bodyData": {
+                                                                "bodyType": 2,
+                                                                "isSensor": false,
+                                                                "size": [ 6, 12 ],
+                                                                "gravity scale": 0
+                                                            }
+                                                        }
+                                                    },
+                                                    {
+                                                        "typeId": "SPRITE_RENDERER",
+                                                        "serializedData": {
+                                                            "atlas": "towers",
+                                                            "sprite": "35.png",
+                                                            "order": 10
+                                                        }
+                                                    }
+
+                                                ],
+                                                "children": []
                                             }
-                                          ],
-                                            "children": []
-                                        }
-                                    ]
-                                }
-                            ]
+                                        ]
+                                    }
+                                ]
+                            }
                         }
-                    }
-                ],
-                "children": []
-            }
+                    ],
+                    "children": []
+                }
         ]
     }
 }

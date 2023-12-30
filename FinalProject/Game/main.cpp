@@ -18,6 +18,7 @@
 
 #include "Game/MouseController.h"
 #include "Game/GameHealthComponent.h"
+#include "Game/MoneyComponent.h"
 
 using namespace MyEngine;
 
@@ -39,6 +40,7 @@ int main() {
 
 
 	MyEngine::ComponentFactory::RegisterComponentOfType("MOUSE_CONTROLLER", []() { return std::make_shared<MouseController>(); });
+	MyEngine::ComponentFactory::RegisterComponentOfType("MONEY_COMPONENT", []() { return std::make_shared<MoneyComponent>(); });
 	MyEngine::ComponentFactory::RegisterComponentOfType("BUILD_GUI", []() { return std::make_shared<BuilderGUI>(); });
 
 

@@ -28,37 +28,43 @@ namespace MyEngine {
 	{
 		auto engine = MyEngine::Engine::GetInstance();
 
-		std::string tilemap = "tilemap";
 		// read layout from json
+		std::string tilemap = "tilemap";
 		LevelLayoutComponent::ReadLayout(serializedData[tilemap.c_str()]);
 
-		// DONT LET DESIGNERS BREAK THE GAME; ENSURE THAT ALL ROWS ARE THE SAME LENGTH!!
-		// set window size according to layout size
+		// assert that layout has the correct form
+		int width = m_layout[0].size();
+		for (int i = 0; i < m_layout.size(); i++)
+		{
+			assert(width == m_layout[i].size() && "LayoutError: All the rows in the layout must have the same length");
+		}
 
-		float windowHeight = 500.0f;
-		int ratio = m_layout.size() / m_layout[0].size();
-		m_width = ratio * windowHeight;
-		m_height = windowHeight;
+		// read window height from json and calculate window width based on layout
+		int windowHeight = serializedData["maxWindowHeight"].GetInt();
+		float ratio = (float)(m_layout[0].size()) / (float)(m_layout.size());
+		int windowWidth = ratio * windowHeight;
+		engine->SetScreenSize(glm::vec2(windowWidth, windowHeight));
 
-		float tileSizeFactor = m_tileSize * m_layout.size() / windowHeight;
+		// calculate world size
+		m_height = (m_layout.size()) * m_tileSize;
+		m_width = (m_layout[0].size()) * m_tileSize;
 
-		engine->SetScreenSize(glm::vec2(m_width, m_height));
+		m_Xoffset = m_tileSize/2;
+		m_Yoffset = m_tileSize/2;
 
-		m_width *= tileSizeFactor;
-		m_height *= tileSizeFactor;
-
-		// get routes
+		engine->WORLD_SIZE = glm::vec2(m_width, m_height);
+		
+		// set size of view volume
+		auto camera = engine->GetCamera();
+		camera->setOrthographicProjection(m_height/2, 0, 1);
+		
+		// find routes in layout read from json
 		LevelLayoutComponent::FindRoutes();
 
 		LevelLayoutComponent::RenderLayout(serializedData);
 
 		LevelLayoutComponent::RenderPath();
 	}
-
-	// todo screen size / tile computation factor hmmm
-
-	// Do you guys think it makes sense, performance wise, 
-	// to have one large ground map that you render and then only the path and the builable spots on top?
 
 	void LevelLayoutComponent::RenderLayout(rapidjson::Value& serializedData)
 	{
@@ -72,26 +78,23 @@ namespace MyEngine {
 		{
 			for (int j = 0; j < m_layout[0].size(); j++)
 			{
-				if (m_idCounter > 50)
-				{
-					int a = 0;
-				}
 
 				int tileIdx = m_layout[i][j];
 
-				glm::vec3 position = glm::vec3(m_offset + m_tileSize * j - m_width / 2, m_height / 2 - i * m_tileSize - m_offset, 0);
+				glm::vec3 position = glm::vec3(m_Xoffset + m_tileSize * j - m_width / 2, m_height / 2 - i * m_tileSize - m_Yoffset, 0);
 
 				// render paths with just grass for now in case there is an invalid path in the json
-				int renderedTile = tileIdx;
-				if (tileIdx == 1)
-				{
-					renderedTile = 0;
-				}
+				//int renderedTile = tileIdx;
+				int renderedTile = 0;
+				//if (tileIdx == 1)
+				//{
+				//	renderedTile = 0;
+				//}
 
 				auto tile = LevelLayoutComponent::RenderTile(renderedTile, position, 0).lock();
 
 
-				if (tileIdx == 2)
+				if (tileIdx == 0)
 				{
 					// buildable
 					auto physicsBody = tile->CreateComponent<ComponentPhysicsBody>().lock();
@@ -106,32 +109,64 @@ namespace MyEngine {
 
 					std::string data = "tile";
 					body->SetUserData(vp);
+
+					int decorationAmount = rand() % 3;
+
+					LevelLayoutComponent::AddDecoration("decorations", tile, decorationAmount);
+
 				}
-				else if (tileIdx == 0)
+				else if (tileIdx == 2)
 				{
-					// grass tile + random objects
-					std::string objectName = tile->GetName() + "_decoration";
-					auto decorationGO = engine->CreateGameObject(objectName, tile).lock();
-					decorationGO->SetPosition(tile->GetPosition());
-
-					auto renderer = decorationGO->CreateComponent<ComponentRendererSprite>().lock();
-
-					std::vector<std::string> spriteNames = tile->FindComponent<ComponentRendererSprite>().lock()->GetSpriteNames("objects");
-					
-					int randomPos = std::rand() % spriteNames.size();  // Modulo to restrict the number of random values to be at most A.size()-1
-					std::string randomObject = spriteNames[randomPos];
-
-					renderer->SetSprite("objects", randomObject, false, 1);
+					LevelLayoutComponent::AddDecoration("obstacles", tile, 1);
 				}
 			}
 		}
 	}
 
+	void LevelLayoutComponent::AddDecoration(std::string atlasName, std::shared_ptr<GameObject> tile, int amount) 
+	{
+		auto engine = MyEngine::Engine::GetInstance();
+
+		for (int i = 0; i < amount; i++)
+		{
+
+			// random obstacles
+			std::string objectName = tile->GetName() + "_decoration" + std::to_string(i);
+			auto decorationGO = engine->CreateGameObject(objectName, tile).lock();
+			decorationGO->SetScale(glm::vec3(0.65f));
+
+			if (amount != 1)
+			{
+				glm::vec3 parentPosition = tile->GetPosition();
+				float randomX = -rand() % m_tileSize + m_tileSize / 2;
+				float randomY = -rand() % m_tileSize + m_tileSize/2;
+				glm::vec3 position = glm::vec3(parentPosition.x + randomX, parentPosition.y + randomY, 0);
+				decorationGO->SetPosition(position);
+			}
+			else
+			{
+				decorationGO->SetPosition(tile->GetPosition());
+			}
+
+			auto renderer = decorationGO->CreateComponent<ComponentRendererSprite>().lock();
+
+			std::vector<std::string> spriteNames = tile->FindComponent<ComponentRendererSprite>().lock()->GetSpriteNames(atlasName);
+
+			int randomSpriteIdx = rand() % spriteNames.size();  // Modulo to restrict the number of random values to be at most A.size()-1
+			std::string randomObject = spriteNames[randomSpriteIdx];
+
+			bool flipped = rand() % 2 > 0;
+
+			renderer->SetSprite(atlasName, randomObject, flipped, 1);
+		}
+	}
+
+
 	void LevelLayoutComponent::RenderPath()
 	{
 		// iterate over routes & create GOs for route tiles
 		// while doing that also fill routeWorldPoints
-		glm::vec2 screenSize = MyEngine::Engine::GetInstance()->GetScreenSize();
+		glm::vec2 screenSize = MyEngine::Engine::GetInstance()->WIN_SIZE;
 
 		for each (auto route in m_routes)
 		{
@@ -139,7 +174,7 @@ namespace MyEngine {
 
 			for each (glm::vec2 point in route)
 			{
-				glm::vec3 position = glm::vec3(m_offset + m_tileSize * point.y - m_width / 2, m_height / 2 - point.x * m_tileSize - m_offset, 0);
+				glm::vec3 position = glm::vec3(m_Xoffset + m_tileSize * point.y - m_width / 2, m_height / 2 - point.x * m_tileSize - m_Yoffset, 0);
 				worldPoints.push_back(position);
 
 				// this works fine for now, gotta find out what's up with the screen size
@@ -202,7 +237,7 @@ namespace MyEngine {
 
 		auto renderer = tile->CreateComponent<ComponentRendererSprite>().lock();
 		renderer->SetSprite("tiles", tileName, false, spriteOrder);
-		
+
 		tile->SetPosition(position);
 
 		return tile;

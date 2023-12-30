@@ -25,27 +25,28 @@ namespace MyEngine {
 
 	void BuilderGUI::Init(rapidjson::Value&)
 	{
+		
 		auto go = GetGameObject();
 		auto engine = Engine::GetInstance();
 
+		float scalingFactor = 0.4f;
+		go.lock()->SetScale(glm::vec3(scalingFactor));
+
 		// down scale sprite
 		auto renderer = go.lock()->FindComponent<ComponentRendererSprite>().lock();
-		float scalingFactor = 0.4f;
-		renderer->SetScale(glm::vec2(scalingFactor, scalingFactor));
 
-		// why does 0.25 work? should be 0.5 + some sprite size offset but it doesnt show up
 		auto spriteSize = renderer->GetSprite()->getSpriteSize();
 
 		float spriteOffsetX = spriteSize.x * scalingFactor;
 		float spriteOffsetY = spriteSize.y * scalingFactor;
 
-		glm::vec2 screenSize = engine->GetScreenSize();
+		glm::vec2 screenSize = engine->WIN_SIZE;
 
-		glm::vec3 position = glm::vec3(-screenSize.x * 0.5f * 320.0f/500.0f, -screenSize.y * 0.5f * 320.0f / 500.0f, 0);
+		// get the 320 and 240 from somewhere
+		glm::vec3 position = glm::vec3(-engine->WORLD_SIZE.x * 0.5f, -engine->WORLD_SIZE.y * 0.5f, 0);
 
 		// set position of the gui according to screensize
 		go.lock()->SetPosition(position);
-
 		// spawn four clickable game objects that represent each tower
 
 		BuilderGUI::CreateShotGUI(true, true, "mud");
@@ -82,10 +83,10 @@ namespace MyEngine {
 		}
 
 		auto shotGUI = engine->CreateGameObject(type + "GO", go).lock();
-
+		shotGUI->SetScale(glm::vec3(scalingFactor));
+		
 		auto renderer = shotGUI->CreateComponent<ComponentRendererSprite>().lock();
 		renderer->SetSprite("shots", type + ".png", false, 100);
-		renderer->SetScale(glm::vec2(scalingFactor, scalingFactor));
 
 		spriteSize = renderer->GetSprite()->getSpriteSize();
 
@@ -97,7 +98,7 @@ namespace MyEngine {
 
 		auto bodyComponent = shotGUI->CreateComponent<ComponentPhysicsBody>().lock();
 		float bodySizeExtraFactor = 0.6f;
-		bodyComponent->CreateBody(b2_staticBody, false, glm::vec2(spriteSize.x * scalingFactor * bodySizeExtraFactor, spriteSize.y * scalingFactor * bodySizeExtraFactor));
+		bodyComponent->CreateBody(b2_staticBody, true, glm::vec2(spriteSize.x * scalingFactor * bodySizeExtraFactor, spriteSize.y * scalingFactor * bodySizeExtraFactor));
 		auto body = bodyComponent->GetBody();
 		
 		void* vp = static_cast<void*>(new std::string(type));
