@@ -13,7 +13,7 @@
 #include "rapidjson/writer.h"
 
 #include "Engine/Components/ComponentPhysicsBody.h"
-
+#include "../Game/Game/WaveSpawnerComponent.h"
 namespace MyEngine {
 	Engine* Engine::_instance = nullptr;
 
@@ -83,7 +83,7 @@ namespace MyEngine {
 	void Engine::Update(float deltaTime) {
 		++frame;
 		time += deltaTime;
-
+		
 		if (auto root = _root.lock())
 			root->Update(deltaTime);
 	}
@@ -121,7 +121,7 @@ namespace MyEngine {
 	}
 
 	void Engine::DestroyGameObjects() {
-		// INCREDIBLY ineffient way to destroy gameObjects
+		// INCREDIBLY inefficient way to destroy gameObjects
 		for (auto gameObject : _toBeDestroyed)
 			if(gameObject != nullptr)
 				_gameObjects.erase(gameObject->GetName());
@@ -193,13 +193,13 @@ namespace MyEngine {
 	}
 
 	std::weak_ptr<GameObject> Engine::CreateGameObject(std::string name, std::weak_ptr<GameObject> p_parent) {
-		
 		assert(_gameObjects.find(name) == _gameObjects.end() && "Cannot create two objects with same name");
 
 		auto parent = p_parent.lock();
 		if (!parent)
 			return std::shared_ptr<GameObject>(nullptr);
 
+		
 		auto ret = std::make_shared<GameObject>();
 		_gameObjects[name] = ret;
 		ret->_self = ret;
@@ -218,13 +218,7 @@ namespace MyEngine {
 
 		// make a temporary shared ptr in order to get the weak pointer we need
 		_toBeDestroyed.emplace_back(gameObject);
-	}
-
-	void Engine::DestroyAllGameObjects() {
-		for (auto& go : _gameObjects) {
-			if(go.second != nullptr && go.first != "root")
-				_toBeDestroyed.emplace_back(go.second.get());
-		}
+		
 	}
 
 	void Engine::BeginContact(b2Contact* contact) {

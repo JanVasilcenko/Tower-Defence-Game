@@ -1,6 +1,7 @@
 #pragma once
 #include "Engine/Component.h"
 
+
 class TowerController : public MyEngine::Component {
 
 	void Init(rapidjson::Value&) override;
@@ -11,13 +12,13 @@ public:
 	std::shared_ptr<MyEngine::GameObject> currentShot;
 	bool _canShoot = true;
 	bool _reload = false;
-	rapidjson::Value shotData;
-	std::shared_ptr<MyEngine::GameObject> _enemy;
-	bool destroyEnemy = false;
+	rapidjson::Value* shotData;
+	std::string _targetID;
 	int shot_counter = 0;
 	bool IsInactive = true;
 
 private:
+	std::weak_ptr<MyEngine::GameObject> waveSpawner;
 	std::string _type;
 	float _range;
 	float _reloadTime;
@@ -25,16 +26,13 @@ private:
 
 	void Shoot(float deltaTime);
 	void Reload(float deltaTimer);
-	void GenerateNewShot(glm::vec3 origin_pos);
+	void GenerateNewShot();
 	bool CheckForEnemies();
-	
+	void SetTarget();
 	
 	glm::vec2 t_move = glm::vec2(0.f, 0.f);
 	glm::vec2 s_move = glm::vec2(0.f, 0.f);
 	float timer = 0.0f;
 
-	// All test stuff - REMEMBER TO REMOVE
-	void CreateTestEnemy();
-	void UpdateEnemy(float);
-	int animation = 54;
 };
+

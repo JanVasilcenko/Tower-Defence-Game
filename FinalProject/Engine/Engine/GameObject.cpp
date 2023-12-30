@@ -94,6 +94,27 @@ namespace MyEngine {
 		p_component->SetGameObject(_self);
 		_components.push_back(p_component);
 	}
+	/// <summary>
+	///  Removes the child object from the parent's list and garbage collects
+	/// </summary>
+	/// <param name="child"></param>
+	void GameObject::RemoveChild(std::shared_ptr<GameObject> child) {
+		auto iter = _children.begin();
+		while (iter != _children.end())
+		{
+			if ((*iter).expired())
+			{
+				_children.erase(iter++);
+			}
+			else if (iter->lock() == child) {
+				_children.erase(iter, iter);
+				iter++;
+			}
+			else {
+				iter++;
+			}
+		}
+	}
 
 	std::string GameObject::GetName() {
 		return _name;

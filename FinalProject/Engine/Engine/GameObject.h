@@ -17,7 +17,7 @@ namespace MyEngine {
 
 	class GameObject {
 		friend class Engine;
-
+		
 		// public API
 	public:
 		glm::mat4 transform;
@@ -33,6 +33,7 @@ namespace MyEngine {
 
 		void AddChild(std::shared_ptr<GameObject>);
 		void AddComponent(std::shared_ptr<Component>);
+		void RemoveChild(std::shared_ptr<GameObject>);
 
 		template<class T>
 		std::weak_ptr<T> CreateComponent() {
@@ -56,13 +57,13 @@ namespace MyEngine {
 			}
 			return std::weak_ptr<T>();
 		}
-
+		
 		// private fields
 	private:
 		std::weak_ptr<GameObject> _parent;
 		std::weak_ptr<GameObject> _self;
-		std::list<std::weak_ptr<GameObject>> _children = {};
 		std::list<std::shared_ptr<Component>> _components = {};
+		std::list<std::weak_ptr<GameObject>> _children = {};
 		std::string _name;
 
 	public:

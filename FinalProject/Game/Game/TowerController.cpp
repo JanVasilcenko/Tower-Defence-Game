@@ -2,7 +2,7 @@
 
 #include "Engine/ComponentList.h"
 #include "Engine/MyEngine.h"
-#include "ComponentController.h"
+#include "WaveSpawnerComponent.h"
 #include "TowerComponent.h"
 #include "ShotController.h"
 
@@ -10,40 +10,27 @@ void TowerController::Init(rapidjson::Value& serializedData) {
 	_type = serializedData["type"].GetString();
 	_range = serializedData["range"].GetFloat();
 	_reloadTime = serializedData["reload time"].GetFloat();
+	auto scale = serializedData["scale"].GetFloat();
 	auto gameObject = GetGameObject().lock();
-	gameObject->SetScale(glm::vec3(0.3));
-	gameObject->SetEulerAngles(glm::vec3(0));
-	gameObject->SetPosition(glm::vec3(0, 200, 0));
+	gameObject->ResetTransform();
+	gameObject->SetScale(glm::vec3(scale));
+	gameObject->SetEulerAngles(glm::vec3(0.f));
+	gameObject->SetPosition(glm::vec3(0.f, 200.f, 0.f));
+
+	waveSpawner = MyEngine::Engine::GetInstance()->GetGameObject("_EnemySpawner");
 }
 
 void TowerController::Update(float deltaTime) {
-
 	if (IsInactive) return;
 
-	if (CheckForEnemies() && _canShoot) {
+	if (_canShoot && CheckForEnemies()) {
+		SetTarget();
 		Shoot(deltaTime);
+		currentShot = nullptr;
 	}
 	if (_reload) {
 		Reload(deltaTime);
 	}
-	if (destroyEnemy) {
-
-		auto engine = MyEngine::Engine::GetInstance();
-		// engine->DestroyAllGameObjects();
-		
-		auto s = _enemy->FindComponent<ComponentRendererSprite>().lock();
-		s->SetSprite("towers", std::to_string(animation) + ".png");
-		s->SetScale(s->GetSprite()->getScale() * 0.3f);
-		animation++;
-		if (animation > 61) {
-			_enemy = nullptr;
-			destroyEnemy = false;
-			animation = 54;
-		}
-		
-	}
-	if(!destroyEnemy)
-		UpdateEnemy(deltaTime);
 }
 
 	
@@ -57,9 +44,8 @@ void TowerController::Shoot(float deltaTime) {
 
 	_canShoot = false;
 	_reload = true;
-	// MyEngine::Engine::GetInstance()->DestroyGameObject(currentShot.get());
-	
 }
+
 void TowerController::Reload(float deltaTime) {
 	// Check that every component's animation is finished
 	for (auto& c : components) {
@@ -71,66 +57,74 @@ void TowerController::Reload(float deltaTime) {
 	_timer += deltaTime;
 	if (_timer >= _reloadTime) {
 		_timer = 0.0f;
+		GenerateNewShot();
+		_reload = false;
 		_canShoot = true;
 	}
-	// ADD NEW SHOT
-
-	/*auto engine = MyEngine::Engine::GetInstance();
-	auto gameObject = GetGameObject().lock();
-	auto new_shot = engine->CreateGameObject("shot" + std::to_string(shot_counter),gameObject).lock();*/
 
 }
 
-void TowerController::GenerateNewShot(glm::vec3 origin_pos) {
+void TowerController::GenerateNewShot() {
 	shot_counter++;
-	// MyEngine::Engine::GetInstance()->CreateGameObject(GetGameObject().lock()->GetName() + "_shot" + std::to_string(shot_counter));
-
-
+	auto gameObject = GetGameObject().lock();
+	auto new_shot = MyEngine::Engine::GetInstance()->CreateGameObject(gameObject->GetName() + "_shot" + std::to_string(shot_counter), gameObject).lock();
+	auto renderer = new_shot->CreateComponent<ComponentRendererSprite>().lock();
+	renderer->SetSprite("towers", "35.png", true, 150);
+	auto controller = new_shot->CreateComponent<ShotController>().lock();
+	controller->Init(*this->shotData);
 }
 
-void TowerController::CreateTestEnemy() {
-	auto engine = MyEngine::Engine::GetInstance();
-	auto parent = GetGameObject().lock();
-	if (!parent)
-		return;
 
-	auto enemy = engine->CreateGameObject("Enemy", parent).lock();
-	enemy->SetScale(parent->GetScale());
-	enemy->SetPosition(glm::vec3(-250.f,350.f, 0.f));
-	auto _renderer = enemy->CreateComponent<ComponentRendererSprite>().lock();
-	_renderer->SetSprite("towers", "49.png");
-	auto sprite = _renderer->GetSprite();
-	sprite->setScale(enemy->GetScale());
-	auto body = enemy->CreateComponent<ComponentPhysicsBody>().lock();
-	glm::vec2 size = sprite->getSpriteSize();
-	body->CreateBody(b2_kinematicBody, false, size *0.3f / 2.0f);
-	body->setLinearVelocity(glm::vec2(1.f, 0.f));
-	_enemy = enemy;
-	 engine->DestroyGameObject(enemy.get());
-	
-}
-
-void TowerController::UpdateEnemy(float deltaTime) {
-	static float rotation = 0.0f;
-	rotation += deltaTime * 50;
-	
-	if (_enemy == nullptr) {
-		//CreateTestEnemy();
-		return;
-	}		
-
-	_enemy->FindComponent<ComponentRendererSprite>().lock()->GetSprite()->setRotation(rotation);
-	
-	if (_enemy->GetPosition().x > 250) {
-		auto engine = MyEngine::Engine::GetInstance();
-		engine->DestroyGameObject(_enemy.get());
-		CreateTestEnemy();
-	}
-}
 bool TowerController::CheckForEnemies() {
-	if (_enemy == nullptr) {
-		return false;
+	auto gameObject = GetGameObject().lock();
+	if (!gameObject) return false;
+	auto waveController = waveSpawner.lock()->FindComponent<WaveSpawnerComponent>().lock();
+	std::cout << "THIS IS IN CHECKING FOR ENEMIES" << '\n';
+	for (auto it = waveController->enemies.begin(); it != waveController->enemies.end(); ++it)
+		std::cout << it->first << " => " << it->second.lock() << '\n';
+	for (auto& e : waveController->enemies)
+	{
+		if (e.second.lock() != nullptr)
+			if (glm::distance(gameObject->GetPosition(), e.second.lock()->GetPosition()) < _range)
+				return true;
 	}
-	return glm::distance(GetGameObject().lock()->GetPosition(), _enemy->GetPosition()) < _range;
+	return false;
 }
+
+void TowerController::SetTarget() {
+	
+	auto waveController = waveSpawner.lock()->FindComponent<WaveSpawnerComponent>().lock();
+
+
+	auto garbage = waveController->enemies.begin();
+	while (garbage != waveController->enemies.end()) {
+		if (garbage->second.lock() == nullptr) {
+			waveController->enemies.erase(garbage++);
+		}
+		else {
+			garbage++;
+		}
+	}
+
+	std::cout << "THIS IS IN TARGETING" << '\n';
+	for (auto it = waveController->enemies.begin(); it != waveController->enemies.end(); ++it)
+		std::cout << it->first << " => " << it->second.lock() << '\n';
+	if (waveController->enemies.size() <= 1) {
+		auto it = waveController->enemies.begin();
+	}
+	auto it = std::min_element(std::begin(waveController->enemies), std::end(waveController->enemies),
+		[&](std::pair<std::string, std::weak_ptr<MyEngine::GameObject>> a,
+			std::pair<std::string, std::weak_ptr<MyEngine::GameObject>> b)
+		{
+			return ((a.second.lock() != nullptr && b.second.lock() != nullptr) && 
+				glm::distance(a.second.lock()->GetPosition(), GetGameObject().lock()->GetPosition())
+				< glm::distance(b.second.lock()->GetPosition(), GetGameObject().lock()->GetPosition())
+			);
+		});
+
+	if (it->second.lock() != nullptr) {
+		_targetID = it->first;
+	}
+}
+
 

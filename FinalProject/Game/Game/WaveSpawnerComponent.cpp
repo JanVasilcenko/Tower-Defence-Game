@@ -183,7 +183,7 @@ void WaveSpawnerComponent::SpawnEnemy(std::string& enemyType, int& enemyHealth, 
 	std::pair<std::shared_ptr<MyEngine::GameObject>, std::vector<glm::dvec3>> result = CreateMinionGameObject(enemyType);
 	ConfigureMinionPhysics(result.first);
 	InitializeMinionController(result.first, enemyType, enemyHealth, enemySpeed, coinsToDrop, minionAttack, result.second);
-
+	enemies[result.first->GetName()] = result.first;
 	aliveMinions++;
 }
 
@@ -220,7 +220,7 @@ std::string WaveSpawnerComponent::GenerateRandomName(const std::string& baseName
 	int randomNum = dist(rng);
 
 	// Combine the base name, time, and random number
-	return baseName + "_" + std::to_string(millis) + "_" + std::to_string(randomNum);
+	return "Enemy_" + baseName + "_" + std::to_string(millis) + "_" + std::to_string(randomNum);
 }
 
 std::vector<glm::dvec3> WaveSpawnerComponent::SelectRandomPath() {
