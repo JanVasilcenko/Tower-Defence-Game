@@ -24,7 +24,10 @@ namespace MyEngine {
 	public:
 		static Engine* GetInstance() { return _instance; }
 	public:
-		const glm::vec2 WIN_SIZE = glm::vec2(640, 640);
+
+		glm::vec2 WIN_SIZE = glm::vec2(50, 50); // this will be changed in the level layout
+		glm::vec2 WORLD_SIZE;
+
 		const float PHYSICS_FIXED_FRAME_TIME = 1 / 60.0f;
 		const int   PHYSICS_ITERATION_POSITION = 2;
 		const int   PHYSICS_ITERATION_VELOCITY = 6;
@@ -39,6 +42,8 @@ namespace MyEngine {
 		void DestroyGameObjects();
 		void Render();
 
+		void DestroyAllGameObjects(); // This is for testing - REMOVE AFTER
+
 		void AddToSpriteBatch(const sre::Sprite& sprite);
 
 		bool CompareSprites(sre::Sprite s1, sre::Sprite s2);
@@ -46,8 +51,6 @@ namespace MyEngine {
 		float GetFPS() const { return 1.0 / time_elapsed.count(); }
 		float GetTimeElapsedMs() const { return 1000 * time_elapsed.count(); }
 		float GetTimeComputationMs() const { return 1000 * time_computation.count(); }
-
-		glm::vec2 GetScreenSize() const;
 
 		int GetFrame() const { return frame; }
 		float GetTime() const { return time; }
@@ -63,6 +66,7 @@ namespace MyEngine {
 		std::weak_ptr<GameObject> GetGameObject(std::string name) { return _gameObjects[name]; }
 
 		void DestroyGameObject(GameObject* gameObject);
+		void SetScreenSize(glm::vec2 size);
 
 	private:
 		// scene graph

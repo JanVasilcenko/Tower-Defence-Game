@@ -17,8 +17,8 @@ namespace MyEngine {
 
 		auto engine = Engine::GetInstance();
 
-		_name = data["name"].GetString();
-		transform = DeserializeTransform(data["transform"]);
+		if(data.HasMember("transform"))
+			transform = DeserializeTransform(data["transform"]);
 
 		if (data.HasMember("components"))
 			for (auto& componentData : data["components"].GetArray())
@@ -32,7 +32,7 @@ namespace MyEngine {
 		if (data.HasMember("children"))
 			for (auto& childData : data["children"].GetArray())
 			{
-				auto child = engine->CreateGameObject(childData["name"].GetString(), _self);
+				auto child = engine->CreateGameObject(GetName() + "_" + childData["name"].GetString(), _self);
 				child.lock()->Init(childData);
 			}
 	}
@@ -101,6 +101,10 @@ namespace MyEngine {
 
 	void GameObject::SetName(std::string p_name) {
 		_name = p_name;
+	}
+
+	std::weak_ptr<GameObject> GameObject::GetParent(){
+		return _parent;
 	}
 
 	glm::mat4 GameObject::DeserializeTransform(rapidjson::Value& transformData) {

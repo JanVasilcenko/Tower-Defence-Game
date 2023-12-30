@@ -11,6 +11,7 @@ public:
         std::vector<std::vector<glm::dvec3>> routes;
         int coinsToDrop;
         int minionDamage;
+        int price;
     };
 
     using Listener = std::function<void(const EventData&)>;

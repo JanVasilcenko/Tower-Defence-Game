@@ -22,8 +22,10 @@ namespace MyEngine {
 		_instance = this;
 	}
 
-	glm::vec2 Engine::GetScreenSize() const {
-		return WIN_SIZE;
+	void Engine::SetScreenSize(glm::vec2 size)
+	{
+		WIN_SIZE = size;
+		_renderer.setWindowSize(WIN_SIZE);
 	}
 
 	void Engine::Init(std::string sceneFile) {
@@ -38,8 +40,12 @@ namespace MyEngine {
 			DestroyGameObjects();
 		};
 		_renderer.keyEvent = [this](SDL_Event& event) { ProcessEvents(event); };
+		_renderer.mouseEvent = [this](SDL_Event& event) { ProcessEvents(event); };
 		_renderer.setWindowSize(WIN_SIZE);
-		_renderer.init();
+
+		// the window opengl flag disables rescaling
+		_renderer.init()
+			.withSdlWindowFlags(SDL_WINDOW_OPENGL);
 
 		// initialize b2
 		_b2World = new b2World(b2Vec2(0, -9.8));
@@ -49,7 +55,7 @@ namespace MyEngine {
 		std::ifstream fis(sceneFile);
 		rapidjson::IStreamWrapper isw(fis);
 		rapidjson::Document document;
-		document.ParseStream(isw);
+		document.ParseStream<rapidjson::kParseCommentsFlag>(isw);
 
 		_gameObjects["root"] = std::make_shared<GameObject>();
 		_root = _gameObjects["root"];
@@ -171,6 +177,7 @@ namespace MyEngine {
 	}
 
 	std::weak_ptr<GameObject> Engine::CreateGameObject(std::string name) {
+		
 		assert(_gameObjects.find(name) == _gameObjects.end() && "Cannot create two objects with same name");
 
 		auto ret = std::make_shared<GameObject>();
@@ -186,6 +193,7 @@ namespace MyEngine {
 	}
 
 	std::weak_ptr<GameObject> Engine::CreateGameObject(std::string name, std::weak_ptr<GameObject> p_parent) {
+		
 		assert(_gameObjects.find(name) == _gameObjects.end() && "Cannot create two objects with same name");
 
 		auto parent = p_parent.lock();
@@ -198,6 +206,7 @@ namespace MyEngine {
 		ret->_parent = p_parent;
 		ret->SetName(name);
 		ret->ResetTransform();
+
 		parent->AddChild(ret);
 
 		return _gameObjects[name];
@@ -209,6 +218,13 @@ namespace MyEngine {
 
 		// make a temporary shared ptr in order to get the weak pointer we need
 		_toBeDestroyed.emplace_back(gameObject);
+	}
+
+	void Engine::DestroyAllGameObjects() {
+		for (auto& go : _gameObjects) {
+			if(go.second != nullptr && go.first != "root")
+				_toBeDestroyed.emplace_back(go.second.get());
+		}
 	}
 
 	void Engine::BeginContact(b2Contact* contact) {
