@@ -84,14 +84,7 @@ namespace MyEngine {
 				glm::vec3 position = glm::vec3(m_Xoffset + m_tileSize * j - m_width / 2, m_height / 2 - i * m_tileSize - m_Yoffset, 0);
 
 				// render paths with just grass for now in case there is an invalid path in the json
-				//int renderedTile = tileIdx;
-				int renderedTile = 0;
-				//if (tileIdx == 1)
-				//{
-				//	renderedTile = 0;
-				//}
-
-				auto tile = LevelLayoutComponent::RenderTile(renderedTile, position, 0).lock();
+				auto tile = LevelLayoutComponent::RenderTile(0, position, 0).lock();
 
 
 				if (tileIdx == 0)
@@ -110,9 +103,16 @@ namespace MyEngine {
 					std::string data = "tile";
 					body->SetUserData(vp);
 
-					int decorationAmount = rand() % 3;
+					// add decoration
+					// but not by placing new Go's on the tile but instead change sprite to predone decoration sprite
+					// (if map gets really big, the many Go's drastically reduce frame rate
 
-					LevelLayoutComponent::AddDecoration("decorations", tile, decorationAmount);
+					LevelLayoutComponent::SetRandomSpriteFromAtlas(tile, "decorations");
+
+					/*
+					int decorationAmount = rand() % 3;
+					LevelLayoutComponent::AddDecoration("decorations", tile, 10);
+					*/
 
 				}
 				else if (tileIdx == 2)
@@ -149,16 +149,23 @@ namespace MyEngine {
 			}
 
 			auto renderer = decorationGO->CreateComponent<ComponentRendererSprite>().lock();
+			LevelLayoutComponent::SetRandomSpriteFromAtlas(decorationGO, atlasName);
 
-			std::vector<std::string> spriteNames = tile->FindComponent<ComponentRendererSprite>().lock()->GetSpriteNames(atlasName);
-
-			int randomSpriteIdx = rand() % spriteNames.size();  // Modulo to restrict the number of random values to be at most A.size()-1
-			std::string randomObject = spriteNames[randomSpriteIdx];
-
-			bool flipped = rand() % 2 > 0;
-
-			renderer->SetSprite(atlasName, randomObject, flipped, 1);
 		}
+	}
+
+	void LevelLayoutComponent::SetRandomSpriteFromAtlas(std::shared_ptr<GameObject> gameObject, std::string atlasID)
+	{
+		auto renderer = gameObject->FindComponent<ComponentRendererSprite>().lock();
+
+		std::vector<std::string> spriteNames = renderer->GetSpriteNames(atlasID);
+
+		int randomSpriteIdx = rand() % spriteNames.size();  // Modulo to restrict the number of random values to be at most A.size()-1
+		std::string randomObject = spriteNames[randomSpriteIdx];
+
+		bool flipped = rand() % 2 > 0;
+
+		renderer->SetSprite(atlasID, randomObject, flipped, 1);
 	}
 
 
