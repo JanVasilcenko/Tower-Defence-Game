@@ -9,7 +9,7 @@ class ShotController : public MyEngine::Component {
 	void Update(float deltaTime) override;
 	void Aim(std::shared_ptr<MyEngine::GameObject> enemy, float deltaTime);
 	void OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) override;
-	void OnCollisionEnd(ComponentPhysicsBody* other, b2Manifold* manifold) override;
+
 
 public:
 	void Init(rapidjson::Value&) override;
@@ -19,8 +19,6 @@ public:
 	bool _collision = false;
 	int _damage;
 private:
-	glm::quat angleAxis(float angle, const glm::vec3& axis);
-
 	std::weak_ptr<WaveSpawnerComponent> _waveSpawner;
 	std::string targetName;
 	bool _startAiming = false;

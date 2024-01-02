@@ -6,12 +6,15 @@
 #include "TowerComponent.h"
 #include "ShotController.h"
 #include "Engine/EventManager.h"
-
+/// <summary>
+/// Initialize the Tower.
+/// </summary>
+/// <param name="serializedData"> Init data from the JSON scene</param>
 void TowerController::Init(rapidjson::Value& serializedData) {
 
 	EventManager& eventManager = EventManager::getInstance();
 	listenerID = EventManager::getInstance().startListening("GameOver", [this](const EventManager::EventData& data) {
-		DestroyTower();
+		DestroyTower(); // Subscribe to the Game Over event
 		});
 
 	_type = serializedData["type"].GetString();
@@ -28,7 +31,7 @@ void TowerController::Init(rapidjson::Value& serializedData) {
 }
 
 void TowerController::Update(float deltaTime) {
-	if (IsInactive) return;
+	if (IsInactive) return; // Do nothing while inactive
 
 	if (_canShoot && CheckForEnemies()) {
 		SetTarget();
@@ -40,7 +43,10 @@ void TowerController::Update(float deltaTime) {
 	}
 }
 
-	
+/// <summary>
+/// Sends a shooting signal to all the tower components.
+/// </summary>
+/// <param name="deltaTime"></param>
 void TowerController::Shoot(float deltaTime) {
 	for (auto& c : components) {
 		c->FindComponent<TowerComponent>().lock()->_startAnimation = true;
@@ -52,7 +58,10 @@ void TowerController::Shoot(float deltaTime) {
 	_canShoot = false;
 	_reload = true;
 }
-
+/// <summary>
+/// Calls "GenerateShot" and checks if the tower components are back in their reload positions.
+/// </summary>
+/// <param name="deltaTime"></param>
 void TowerController::Reload(float deltaTime) {
 	// Check that every component's animation is finished
 	for (auto& c : components) {
@@ -70,7 +79,11 @@ void TowerController::Reload(float deltaTime) {
 	}
 
 }
-
+/// <summary>
+/// Creates a new shot GameObject.
+/// For future implementations we would have more types of towers
+/// and thus would need to base the sprites on the respective types.
+/// </summary>
 void TowerController::GenerateNewShot() {
 	shot_counter++;
 	auto gameObject = GetGameObject().lock();
@@ -81,7 +94,10 @@ void TowerController::GenerateNewShot() {
 	controller->Init(*this->shotData);
 }
 
-
+/// <summary>
+/// Returns true if any enemies are within the Tower range.
+/// </summary>
+/// <returns></returns>
 bool TowerController::CheckForEnemies() {
 	auto gameObject = GetGameObject().lock();
 	if (!gameObject) return false;
@@ -94,21 +110,12 @@ bool TowerController::CheckForEnemies() {
 	}
 	return false;
 }
-
+/// <summary>
+/// Gets the closest enemy within ranges and parses its name to _targetID.
+/// </summary>
 void TowerController::SetTarget() {
 	
 	auto waveController = waveSpawner.lock()->FindComponent<WaveSpawnerComponent>().lock();
-
-
-	auto garbage = waveController->enemies.begin();
-	while (garbage != waveController->enemies.end()) {
-		if (garbage->second.lock() == nullptr) {
-			waveController->enemies.erase(garbage++);
-		}
-		else {
-			garbage++;
-		}
-	}
 
 	if (waveController->enemies.size() <= 1) {
 		auto it = waveController->enemies.begin();
@@ -127,7 +134,9 @@ void TowerController::SetTarget() {
 		_targetID = it->first;
 	}
 }
-
+/// <summary>
+/// Flags the tower GameObject for deletion and takes care of clearing its child objects.
+/// </summary>
 void TowerController::DestroyTower() {
 	EventManager::getInstance().stopListening("GameOver", listenerID);
 

@@ -110,7 +110,11 @@ void ComponentPhysicsBody::setLinearVelocity(glm::vec2 velocity) {
 void ComponentPhysicsBody::setAngularVelocity(float32 w) {
 	_body->SetAngularVelocity(w);
 }
-
+/// <summary>
+/// Moves and rotates the physicsbody and by extension the entire GameObject.
+/// </summary>
+/// <param name="position"></param>
+/// <param name="angle"></param>
 void ComponentPhysicsBody::setTransform(glm::vec2 position, float32 angle) {
 	auto engine = MyEngine::Engine::GetInstance();
 	float physicsScale = engine->GetPhysicsScale();

@@ -3,7 +3,10 @@
 #include "Engine/Components/ComponentRendererSprite.h"
 #include "Engine/MyEngine.h"
 
-
+/// <summary>
+/// Initialize Tower Components.
+/// </summary>
+/// <param name="serializedData"> Init data from the JSON scene</param>
 void TowerComponent::Init(rapidjson::Value& serializedData) {
 
 	auto gameObject = GetGameObject().lock();
@@ -40,33 +43,20 @@ void TowerComponent::Update(float deltaTime) {
 			
 			GetGameObject().lock()->SetPosition(original_position);
 		}
-		else
-		{
-			 
-			int a = 0; 
-		}
 	}
 
 	if (GetGameObject().lock()->GetName().find("base") != std::string::npos) {
 
-		_startAnimation = false;
-	
+		_startAnimation = false; // We do not want to animate the "base"-component.
 	}
-	else {
-		auto Y = GetGameObject().lock()->GetPosition().y;
-			if (Y > original_position.y + glm::vec3(0, 20, 0).y) {
-				std::cout << "Name: " << GetGameObject().lock()->GetName() << " | Position: " << GetGameObject().lock()->GetPosition().y 
-					<< " | _up: " << _up << " | startAnimation: " << _startAnimation <<std::endl;
-				
-		}
-		
-	}
-
 	if (_startAnimation) {
 		ShootingAnimation(deltaTime);
 	}
 }
-
+/// <summary>
+/// Handles the animation performed when firing a shot.
+/// </summary>
+/// <param name="deltaTime"></param>
 void TowerComponent::ShootingAnimation(float deltaTime) {
 	auto gameObject = GetGameObject().lock();
 	glm::vec3 targetPosition = original_position + glm::vec3(0, 15, 0);
@@ -80,7 +70,6 @@ void TowerComponent::ShootingAnimation(float deltaTime) {
 			acceleration = 1.0f;
 		}
 	}
-
 	if (!_up && currentPosition.y - original_position.y < .5f) {
 		_dir = glm::vec3(0);
 		_up = true;
@@ -92,6 +81,5 @@ void TowerComponent::ShootingAnimation(float deltaTime) {
 		acceleration += deltaTime;
 		_dir = { 0.f, -0.2f, 0.f };
 	}
-
 	gameObject->SetPosition(currentPosition + _dir * _speed * acceleration);
 }

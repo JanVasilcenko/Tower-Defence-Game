@@ -7,7 +7,10 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtx/compatibility.hpp>
-
+/// <summary>
+/// Initialize shots.
+/// </summary>
+/// <param name="serializedData"> Init data from the JSON scene </param>
 void ShotController::Init(rapidjson::Value& serializedData) {
 	auto gameObject = GetGameObject().lock();
 
@@ -19,7 +22,6 @@ void ShotController::Init(rapidjson::Value& serializedData) {
 		return;
 
 	_tower = parent->FindComponent<TowerController>();
-
 
 	_offset = gameObject->DeserializeVector(serializedData["offset"]);
 	_speed = serializedData["speed"].GetFloat();
@@ -45,7 +47,7 @@ void ShotController::Init(rapidjson::Value& serializedData) {
 
 
 void ShotController::Update(float deltaTime) {
-
+	// Initial placement when tower is placed
 	if (_tower.lock()->IsInactive) {
 		original_position = _tower.lock()->GetGameObject().lock()->GetPosition() + _offset;
 		GetGameObject().lock()->SetPosition(original_position);
@@ -56,7 +58,7 @@ void ShotController::Update(float deltaTime) {
 		body->setTransform(original_position, GetGameObject().lock()->GetEulerAngles().z);
 		_moveBody = false;
 	}
-
+	// After placement updates
 	if (_shoot) {
 		targetName = _tower.lock()->_targetID;
 		_startAiming = true;
@@ -67,7 +69,7 @@ void ShotController::Update(float deltaTime) {
 	if (_startAiming && !_collision) {
 		auto& enemy = _waveSpawner.lock()->enemies[targetName];
 		if (!enemy.lock())
-			_collision = true;
+			_collision = true; // Destroy the shot if the target is no longer there
 		Aim(enemy.lock(), deltaTime);
 	}
 
@@ -78,6 +80,12 @@ void ShotController::Update(float deltaTime) {
 		parent->RemoveChild(this->GetGameObject().lock());
 	}
 }
+
+/// <summary>
+/// Rotates and moves the shot in the direction of a target enemy.
+/// </summary>
+/// <param name="enemy"></param>
+/// <param name="deltaTime"></param>
 void ShotController::Aim(std::shared_ptr<MyEngine::GameObject> enemy, float deltaTime) {
 	
 	auto shot = GetGameObject().lock();
@@ -94,14 +102,19 @@ void ShotController::Aim(std::shared_ptr<MyEngine::GameObject> enemy, float delt
 		shot->SetEulerAngles(glm::vec3(0.f, 0.f, rotation));
 		_initializeAim = false;
 	}
-	
 	glm::vec2 velocity = direction*_speed;
 	auto physics = shot->FindComponent<ComponentPhysicsBody>().lock();
 	physics->setTransform(glm::vec2(currentPosition.x,currentPosition.y)+velocity, shot->GetEulerAngles().z);
 	
 }
 
-
+/// <summary>
+/// Upon detecting a collision with an enemy, the shot gets deleted and damage is dealt to the target.
+/// We encountered no issues with shots colliding with each other, but this case should still be dealt
+/// with going forward. For now, it is not included in the actual code.
+/// </summary>
+/// <param name="other"></param>
+/// <param name="manifold"></param>
 void ShotController::OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* manifold) {
 	if (!_collision && other->GetGameObject().lock()->GetName().find("Enemy") != std::string::npos) {
 		auto enemy = other->GetGameObject().lock();
@@ -116,13 +129,6 @@ void ShotController::OnCollisionStart(ComponentPhysicsBody* other, b2Manifold* m
 		
 		_collision = true;
 	}
-	if (other->GetGameObject().lock()->GetName().find("shot") != std::string::npos) {
-
-	}
- 
 }
 
-void ShotController::OnCollisionEnd(ComponentPhysicsBody* other, b2Manifold* manifold) { 
-	
-} 
 
