@@ -1,0 +1,22 @@
+# How to build
+1. Move FinalProject folder into the SRE folder.
+2. Add "add_subdirectory(FinalProject)" to CMakeLists.txt in SRE folder
+3. Open Cmake and mark the SRE folder as source code
+4. Configure Cmake to "win32" in Optional platform for generator
+5. Click generate
+6. Click Open Project
+7. In visual studio right click MyGame and select Set as Startup Project
+8. Then hit Start without debugging or Ctrl + F5
+
+# Controls
+Moving and interaction: Mouse with mouseclick
+
+Building a tower: Click GUI in bottom left corner (only fire tower, top left) and then select a tile that is not obstructed by any obstacle
+
+Skip wave: E
+
+Reset game: R
+
+Debug feature to kill all minions: Space
+
+Physics debug: F2
