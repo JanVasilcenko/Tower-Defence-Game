@@ -5,6 +5,15 @@
 #include "Engine/MyEngine.h"
 #include "Engine/EventManager.h"
 
+
+/// <summary>
+/// Initializes stats for minion, creating render component.
+/// </summary>
+/// <param name="minionType"> Type of minion to spawn</param>
+/// <param name="minionHealth"> Health amount of minion</param>
+/// <param name="minionSpeed"> Movement speed of minion</param>
+/// <param name="coinsToDrop"> Amount of coins dropped by minion</param>
+/// <param name="minionAttack"> Amount of health subtracted when minion passes</param>
 void MinionController::SetupEnemy(std::string& enemyType, int health, float speed, int coinsToDrop, int minionAttack) {
 	listenerID = EventManager::getInstance().startListening("GameOver", [this](const EventManager::EventData& data) {
 		Die();
@@ -24,6 +33,11 @@ void MinionController::SetupEnemy(std::string& enemyType, int health, float spee
 	physicsBody = gameObject->FindComponent<ComponentPhysicsBody>();
 }
 
+/// <summary>
+/// Determines a direction in which a minion should move to target and sets its linear velocity accodingly.
+/// </summary>
+/// <param name="target"> Target to move to</param>
+/// <param name="deltaTime"> Time since last update</param>
 void MinionController::MoveTowards(const glm::vec2& target, float deltaTime) {
 	auto physics = physicsBody.lock();
 
@@ -69,6 +83,10 @@ void MinionController::Update(float deltaTime) {
 	}
 }
 
+/// <summary>
+/// Sets a direction the minion is looking in and resets animation frames on change.
+/// </summary>
+/// <param name="direction"> Direction of looking</param>
 void MinionController::SetAnimation(Direction direction) {
 	if (currentDirection != direction) {
 		currentDirection = direction;
@@ -82,6 +100,10 @@ void MinionController::KeyEvent(SDL_Event& event) {
 		Die();
 }
 
+/// <summary>
+/// Increases a frame index to play animation and handles death.
+/// </summary>
+/// <param name="deltaTime"> Time since last update</param>
 void MinionController::UpdateAnimation(float deltaTime) {
 	if (isDead) {
 		frameTimer += deltaTime;
@@ -127,6 +149,9 @@ void MinionController::UpdateAnimation(float deltaTime) {
 	}
 }
 
+/// <summary>
+/// Stops all movement by setting linear velocity to 0.
+/// </summary>
 void MinionController::StopMovement() {
 	auto physics = physicsBody.lock();
 	if (physics) {
@@ -134,6 +159,10 @@ void MinionController::StopMovement() {
 	}
 }
 
+
+/// <summary>
+/// Passing a minion, firing events to other components and destroying the minion. 
+/// </summary>
 void MinionController::MinionPassed() {
 	EventManager::EventData eventData;
 	EventManager& eventManager = EventManager::getInstance();
@@ -145,12 +174,19 @@ void MinionController::MinionPassed() {
 	DestroyMinion();
 }
 
+/// <summary>
+/// Sets waypoints the minion should follow.
+/// </summary>
+/// <param name="newWaypoints"> Vector of waypoints the minion should follow</param>
 void MinionController::SetWaypoints(const std::vector<glm::dvec3>& newWaypoints) {
 	waypoints = newWaypoints;
 	currentWaypointIndex = 0;
 	hasReachedFinalWaypoint = false;
 }
 
+/// <summary>
+/// Stops the minion, sets a death animation and triggers events to notify other components.
+/// </summary>
 void MinionController::Die() {
 	isDead = true;
 	StopMovement();
@@ -165,6 +201,10 @@ void MinionController::Die() {
 	SetDeathAnimationFrame(currentFrame);
 }
 
+/// <summary>
+/// Sets the correct death animation.
+/// </summary>
+/// <param name="frameNumber"> Frame number to set</param>
 void MinionController::SetDeathAnimationFrame(int frameNumber) {
 	std::string frameName = minionType;
 	bool flip = false;
@@ -187,13 +227,19 @@ void MinionController::SetDeathAnimationFrame(int frameNumber) {
 	spriteRenderer->SetSprite("enemy", frameName, flip, 1);
 }
 
-
+/// <summary>
+/// Stops listener for event and destroys minion game object.
+/// </summary>
 void MinionController::DestroyMinion() {
 	EventManager::getInstance().stopListening("GameOver", listenerID);
 	auto engine = MyEngine::Engine::GetInstance();
 	engine->DestroyGameObject(GetGameObject().lock().get());
 }
 
+/// <summary>
+/// Deals damage to minion, triggering death if below 0.
+/// </summary>
+/// <param name="damage"> Damage to deal to the minion</param>
 void MinionController::DealDamage(int damage) {
 	hp -= damage;
 	if (hp <= 0) Die();

@@ -36,14 +36,12 @@ public:
 	std::map<std::string, std::weak_ptr<MyEngine::GameObject>> enemies;
 
 private:
-	float spawnInterval = 0.0f;
 	int aliveMinions = 0;
 	float timeSinceLastSpawn = 0.0f;
 	std::vector<std::vector<glm::dvec3>> waypoints;
 	std::vector<Wave> waves;
 	int currentWaveIndex;
 	int enemiesSpawnedInCurrentWave = 0;
-	bool spawningWave = false;
 	bool waitingForNextWave = true;
 	float waveDelayTimer = 0.0f;
 	float waveDelayDuration = 10.0f;
