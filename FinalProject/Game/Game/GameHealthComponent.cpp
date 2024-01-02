@@ -85,3 +85,12 @@ void GameHealthComponent::RenderGUI() {
 	}
 }
 
+void GameHealthComponent::KeyEvent(SDL_Event& event) {
+	if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_r) {
+		if (!gameOver) {
+			MinionPassed(maxHealth);
+		}
+	}
+		
+}
+
