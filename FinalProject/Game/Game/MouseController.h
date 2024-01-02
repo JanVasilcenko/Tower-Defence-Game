@@ -1,31 +1,26 @@
 #pragma once
 #pragma once
 #include "Engine/Component.h"
+using namespace MyEngine;
 
-namespace MyEngine {
+class MouseController : public MyEngine::Component {
+private:
+	glm::vec2 _screenSize;
+	b2Vec2 _mousePosition;
+	b2Vec2 _clickedPosition;
+	std::string _objectMessage; // message of the last physics body that was clicked
+	rapidjson::Value _towerData;
+	std::shared_ptr<GameObject> _preTower;
+	int _towerCounter = 0;
+	bool _selectedTower = false;
+	b2Body* _clickedBody;
 
-	class MouseController : public MyEngine::Component {
-	private:
-		glm::vec2 m_screenSize;
-		b2Vec2 m_mousePosition;
-		b2Vec2 m_clickedPosition;
+	bool ClickedObject();
+	void CreatePreTower();
 
-		std::string m_objectMessage;
-		std::shared_ptr<GameObject> m_preTower;
-		
-		int m_towerCounter = 0;
-		bool m_selectedTower = false;
-		b2Body* m_clickedBody;
-
-		rapidjson::Value m_towerData;
-
-		bool ClickedObject();
-		void CreatePreTower();
-
-		EventManager::ListenerID listenerID;
+	EventManager::ListenerID listenerID;
 	
-	public:
-		void Init(rapidjson::Value& serializedData) override;
-		void KeyEvent(SDL_Event&) override;
-	};
-}
+public:
+	void Init(rapidjson::Value& serializedData) override;
+	void KeyEvent(SDL_Event&) override;
+};

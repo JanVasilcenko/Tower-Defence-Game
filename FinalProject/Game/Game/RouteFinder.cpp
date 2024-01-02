@@ -1,9 +1,14 @@
 #include "RouteFinder.h"
 #include<iostream>
 
+/// <summary>
+/// Goes through the first col and the last row of the level layout and looks for starting points.
+/// Then calculates routes.
+/// </summary>
+/// <param name="layout"> Layout of the level in for of a nested vector </param>
 void RouteFinder::CalcualteRoutes(std::vector<std::vector<int>> layout)
 {
-	m_layout = layout;
+	_layout = layout;
 	// start points can only be in last row or the first colomn
 
 	// flag that makes sure that we do not create multiple paths if there are adjecent starting points
@@ -12,8 +17,7 @@ void RouteFinder::CalcualteRoutes(std::vector<std::vector<int>> layout)
 	// we start by going through the last row
 	for (int i = 0; i < layout[0].size(); i++)
 	{
-		m_recursiveOut.clear();
-
+		_recursiveOut.clear();
 
 		if (layout[layout.size()-1][i] == 1)
 		{
@@ -22,14 +26,14 @@ void RouteFinder::CalcualteRoutes(std::vector<std::vector<int>> layout)
 			justFoundStartingPoint = true;
 
 			// we found a new starting point
-			m_recursiveOut.push_back(glm::vec2(layout.size() - 1, i));
+			_recursiveOut.push_back(glm::vec2(layout.size() - 1, i));
 
 			// find complete route recursively
 			bool success = RouteFinder::FindRouteRec(glm::vec2(layout.size() - 1, i), glm::vec2(layout.size() - 1, i));
 			
 			if (success)
 			{
-				m_routes.push_back(m_recursiveOut);
+				_routes.push_back(_recursiveOut);
 			}
 		}
 		else
@@ -43,7 +47,7 @@ void RouteFinder::CalcualteRoutes(std::vector<std::vector<int>> layout)
 	// levae out bottom left corner because it is already included in the other routes
 	for (int j = 0; j < layout.size()-1; j++) 
 	{
-		m_recursiveOut.clear();
+		_recursiveOut.clear();
 
 		if (layout[j][0] == 1)
 		{
@@ -52,14 +56,14 @@ void RouteFinder::CalcualteRoutes(std::vector<std::vector<int>> layout)
 			justFoundStartingPoint = true;
 
 			// we found a new starting point
-			m_recursiveOut.push_back(glm::vec2(j, 0));
+			_recursiveOut.push_back(glm::vec2(j, 0));
 
 			// find complete route recursively
 			bool success = RouteFinder::FindRouteRec(glm::vec2(j, 0), glm::vec2(j, 0));
 
 			if (success)
 			{
-				m_routes.push_back(m_recursiveOut);
+				_routes.push_back(_recursiveOut);
 			}
 
 		}
@@ -70,12 +74,18 @@ void RouteFinder::CalcualteRoutes(std::vector<std::vector<int>> layout)
 	}
 }
 
+/// <summary>
+/// Recursively finds the root with backtracking.
+/// </summary>
+/// <param name="current"> Position in the layout that is the last found path position </param>
+/// <param name="from"> Position prior to the previous position, which cannot be visited again </param>
+/// <returns> True if a complete path was found, false otherwise. </returns>
 bool RouteFinder::FindRouteRec(glm::vec2 current, glm::vec2 from)
 {
-	if (current.x == 0 || current.y == m_layout[0].size()-1)
+	if (current.x == 0 || current.y == _layout[0].size()-1)
 	{
 		// path complete
-		m_recursiveOut.push_back(current);
+		_recursiveOut.push_back(current);
 		return true;
 	}
 		
@@ -99,7 +109,7 @@ bool RouteFinder::FindRouteRec(glm::vec2 current, glm::vec2 from)
 
 				if (CheckNewPosition(newX, newY, from.x, from.y))
 				{
-					m_recursiveOut.push_back(glm::vec2(newX, newY));
+					_recursiveOut.push_back(glm::vec2(newX, newY));
 					bool success = RouteFinder::FindRouteRec(glm::vec2(newX, newY), current);
 					if (success)
 					{
@@ -112,7 +122,7 @@ bool RouteFinder::FindRouteRec(glm::vec2 current, glm::vec2 from)
 
 		if (CheckNewPosition(newX, newY, from.x, from.y))
 		{
-			m_recursiveOut.push_back(glm::vec2(newX, newY));
+			_recursiveOut.push_back(glm::vec2(newX, newY));
 			bool success = RouteFinder::FindRouteRec(glm::vec2(newX, newY), current);
 			if (success)
 			{
@@ -125,16 +135,24 @@ bool RouteFinder::FindRouteRec(glm::vec2 current, glm::vec2 from)
 
 	//there is no adjacent paths
 	//Backtrack!!
-	m_recursiveOut.erase(m_recursiveOut.end() - 1);
+	_recursiveOut.erase(_recursiveOut.end() - 1);
 	return false;
 }
 
+/// <summary>
+/// Checks if a new position is a path
+/// </summary>
+/// <param name="x"> current x position </param>
+/// <param name="y"> current y position </param>
+/// <param name="fromX"> previous x position </param>
+/// <param name="fromY"> previous y position </param>
+/// <returns> True if the position is a path, false otherwise </returns>
 bool RouteFinder::CheckNewPosition(int x, int y, int fromX, int fromY)
 {
 	if (y == fromY && x == fromX) return false;
-	if (x == m_layout.size() || y == -1) return false;
+	if (x == _layout.size() || y == -1) return false;
 
-	if (m_layout[x][y] == 1)
+	if (_layout[x][y] == 1)
 	{
 		return true;
 	}
@@ -146,5 +164,5 @@ bool RouteFinder::CheckNewPosition(int x, int y, int fromX, int fromY)
 
 std::vector<std::vector<glm::vec2>> RouteFinder::GetRoutes()
 {
-	return m_routes;
+	return _routes;
 }

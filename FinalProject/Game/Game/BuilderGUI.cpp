@@ -1,3 +1,5 @@
+#include "BuilderGUI.h"
+
 #include "Engine/MyEngine.h"
 #include "Engine/ComponentFactory.h"
 #include "Engine/GameObject.h"
@@ -5,104 +7,70 @@
 #include "Engine/EventManager.h"
 #include "Engine/Components/ComponentPhysicsBody.h"
 
+void BuilderGUI::Init(rapidjson::Value& serializedData)
+{
+	auto engine = Engine::GetInstance();
 
-#include "BuilderGUI.h"
+	//_scale = serializedData["scale"].GetFloat();
+	auto gameObject = GetGameObject().lock();
+	glm::vec3 position = glm::vec3(-engine->WORLD_SIZE.x * 0.5f, -engine->WORLD_SIZE.y * 0.5f, 0);
 
-#include "SDL.h"
+	// set position of the gui according to screensize
+	gameObject->SetPosition(position);
+	// spawn four clickable game objects that represent each tower
 
-#include "glm/glm.hpp"
-#include "glm/gtc/type_ptr.hpp"
-#include "glm/gtx/matrix_decompose.hpp"
-#include "glm/gtx/transform.hpp"
-#include "SDL.h"
+	BuilderGUI::CreateButtonGUI(true, true, "mud");
+	BuilderGUI::CreateButtonGUI(true, false, "rock");
+	BuilderGUI::CreateButtonGUI(false, true, "fire");
+	BuilderGUI::CreateButtonGUI(false, false, "iron");
+}
 
-#define GLM_ENABLE_EXPERIMENTAL
-#include "glm/gtx/euler_angles.hpp"
-#include "glm/gtx/transform.hpp"
+/// <summary>
+/// Creates a GUI game object, that the player can click to buy a tower.
+/// Adds a physics body with the tower type set as the m_userData.
+/// </summary>
+/// <param name="right"> Indicates if the button is on the right </param>
+/// <param name="upper"> Indicates if the button is up or down </param>
+/// <param name="type"> The type of the tower that can be build </param>
+void BuilderGUI::CreateButtonGUI(bool right, bool upper, std::string type)
+{
+	auto engine = Engine::GetInstance();
+	auto go = GetGameObject();
 
-
-namespace MyEngine {
-
-	void BuilderGUI::Init(rapidjson::Value&)
-	{
+	float xOffsetFactor = 1.0f;
+	float yOffsetFactor = 1.0f;
+	float scalingFactor = go.lock()->GetScale().x * 0.3f;
 		
-		auto go = GetGameObject();
-		auto engine = Engine::GetInstance();
+	// button position depends on parent size
+	auto parentRenderer = go.lock()->FindComponent<ComponentRendererSprite>().lock();
+	auto spriteSize = parentRenderer->GetSprite()->getSpriteSize();
 
-		float scalingFactor = 0.4f;
-		go.lock()->SetScale(glm::vec3(scalingFactor));
-
-		// down scale sprite
-		auto renderer = go.lock()->FindComponent<ComponentRendererSprite>().lock();
-
-		auto spriteSize = renderer->GetSprite()->getSpriteSize();
-
-		float spriteOffsetX = spriteSize.x * scalingFactor;
-		float spriteOffsetY = spriteSize.y * scalingFactor;
-
-		glm::vec2 screenSize = engine->WIN_SIZE;
-
-		// get the 320 and 240 from somewhere
-		glm::vec3 position = glm::vec3(-engine->WORLD_SIZE.x * 0.5f, -engine->WORLD_SIZE.y * 0.5f, 0);
-
-		// set position of the gui according to screensize
-		go.lock()->SetPosition(position);
-		// spawn four clickable game objects that represent each tower
-
-		BuilderGUI::CreateShotGUI(true, true, "mud");
-		BuilderGUI::CreateShotGUI(true, false, "rock");
-		BuilderGUI::CreateShotGUI(false, true, "fire");
-		BuilderGUI::CreateShotGUI(false, false, "iron");
-	}
-
-	void BuilderGUI::CreateShotGUI(bool right, bool upper, std::string type)
-	{
-		auto engine = Engine::GetInstance();
-		auto go = GetGameObject();
-
-		// welcome to the realm of magic numbers
-
-		float xOffsetFactor = 1.0f;
-		float yOffsetFactor = 1.0f;
-		float scalingFactor = 0.4f * 0.3f;
+	float posOffsetX = spriteSize.x / 1.5f * scalingFactor / 1.2f;
+	float posOffsetY = spriteSize.y / 1.5f * scalingFactor / 1.0f;
 		
-		auto parentRenderer = go.lock()->FindComponent<ComponentRendererSprite>().lock();
-		auto spriteSize = parentRenderer->GetSprite()->getSpriteSize();
+	// precalculated offset factors dependent on position
+	if (right)	xOffsetFactor = 5.0f;
+	if (upper)	yOffsetFactor = 4.1f;
 
-		float posOffsetX = spriteSize.x / 1.5f * scalingFactor / 1.2f;
-		float posOffsetY = spriteSize.y / 1.5f * scalingFactor / 1.0f;
+	auto shotGUI = engine->CreateGameObject(type + "Button", go).lock();
+	shotGUI->SetScale(glm::vec3(scalingFactor));
 		
-		if (right)
-		{
-			xOffsetFactor = 5.0f;
-		}
+	auto renderer = shotGUI->CreateComponent<ComponentRendererSprite>().lock();
+	renderer->SetSprite("shots", type + ".png", false, 100);
 
-		if (upper)
-		{
-			yOffsetFactor = 4.1f;
-		}
+	spriteSize = renderer->GetSprite()->getSpriteSize();
 
-		auto shotGUI = engine->CreateGameObject(type + "GO", go).lock();
-		shotGUI->SetScale(glm::vec3(scalingFactor));
+	auto parentPosition = go.lock()->GetPosition();
 		
-		auto renderer = shotGUI->CreateComponent<ComponentRendererSprite>().lock();
-		renderer->SetSprite("shots", type + ".png", false, 100);
+	glm::vec3 position = glm::vec3(parentPosition.x + xOffsetFactor * posOffsetX, parentPosition.y + yOffsetFactor * posOffsetY, 0);
 
-		spriteSize = renderer->GetSprite()->getSpriteSize();
+	shotGUI->SetPosition(position);
 
-		auto parentPosition = go.lock()->GetPosition();
+	auto bodyComponent = shotGUI->CreateComponent<ComponentPhysicsBody>().lock();
+	float bodySizeExtraFactor = 0.6f;
+	bodyComponent->CreateBody(b2_staticBody, true, glm::vec2(spriteSize.x * scalingFactor * bodySizeExtraFactor, spriteSize.y * scalingFactor * bodySizeExtraFactor));
+	auto body = bodyComponent->GetBody();
 		
-		glm::vec3 position = glm::vec3(parentPosition.x + xOffsetFactor * posOffsetX, parentPosition.y + yOffsetFactor * posOffsetY, 0);
-
-		shotGUI->SetPosition(position);
-
-		auto bodyComponent = shotGUI->CreateComponent<ComponentPhysicsBody>().lock();
-		float bodySizeExtraFactor = 0.6f;
-		bodyComponent->CreateBody(b2_staticBody, true, glm::vec2(spriteSize.x * scalingFactor * bodySizeExtraFactor, spriteSize.y * scalingFactor * bodySizeExtraFactor));
-		auto body = bodyComponent->GetBody();
-		
-		void* vp = static_cast<void*>(new std::string(type));
-		body->SetUserData(vp);
-	}
-
+	void* vp = static_cast<void*>(new std::string(type));
+	body->SetUserData(vp);
 }

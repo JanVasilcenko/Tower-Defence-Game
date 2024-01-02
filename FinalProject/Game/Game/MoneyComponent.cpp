@@ -1,83 +1,69 @@
 #include "Engine/MyEngine.h"
 #include "Engine/ComponentFactory.h"
 #include "Engine/GameObject.h"
-#include "Engine/Components/ComponentRendererSprite.h"
 #include "Engine/EventManager.h"
-#include "Engine/Components/ComponentPhysicsBody.h"
 #include "MoneyComponent.h"
 
-#include "BuilderGUI.h"
+void MoneyComponent::Init(rapidjson::Value& serializedData) {
 
-#include "SDL.h"
+	_balance = serializedData["balance"].GetInt();
 
-#include "glm/glm.hpp"
-#include "glm/gtc/type_ptr.hpp"
-#include "glm/gtx/matrix_decompose.hpp"
-#include "glm/gtx/transform.hpp"
-#include "SDL.h"
+	EventManager& eventManager = EventManager::getInstance();
 
-#define GLM_ENABLE_EXPERIMENTAL
-#include "glm/gtx/euler_angles.hpp"
-#include "glm/gtx/transform.hpp"
+	eventManager.startListening("MinionDied", [this](const EventManager::EventData& data) {
+		MoneyComponent::AddCoins(data.coinsToDrop);
+		});
 
+	eventManager.startListening("BuyRequest", [this](const EventManager::EventData& data) {
+		MoneyComponent::TryBuy(data.price);
+		});
 
-namespace MyEngine {
+	eventManager.startListening("ResetGame", [this](const EventManager::EventData& data) {
+		_balance = 200;
+		});
+}
 
-	void MoneyComponent::Init(rapidjson::Value& serializedData) {
+/// <summary>
+/// Triggers BuySuccess if the player can buy a tower.
+/// </summary>
+/// <param name="price"> Price of the clicked tower </param>
+void MoneyComponent::TryBuy(int price)
+{
+	if (_balance >= price)
+	{
+		_balance -= price;
 
-		m_balance = serializedData["balance"].GetInt();
-
+		EventManager::EventData eventData;
 		EventManager& eventManager = EventManager::getInstance();
-
-		eventManager.startListening("MinionDied", [this](const EventManager::EventData& data) {
-			MoneyComponent::AddCoins(data.coinsToDrop);
-			});
-
-		eventManager.startListening("BuyRequest", [this](const EventManager::EventData& data) {
-			MoneyComponent::TryBuy(data.price);
-			});
-
-		eventManager.startListening("ResetGame", [this](const EventManager::EventData& data) {
-			m_balance = 200;
-			});
+		eventManager.triggerEvent("BuySuccess", eventData);
 	}
+}
 
-	void MoneyComponent::TryBuy(int price)
-	{
-		if (m_balance >= price)
-		{
-			m_balance -= price;
+void MoneyComponent::AddCoins(int increase)
+{
+	_balance += increase;
+}
 
-			EventManager::EventData eventData;
-			EventManager& eventManager = EventManager::getInstance();
-			eventManager.triggerEvent("BuySuccess", eventData);
-		}
-	}
+/// <summary>
+/// Renders GUI that shows how many coins the player has
+/// </summary>
+void MoneyComponent::RenderGUI() {
+	bool open = true;
 
+	ImGui::SetNextWindowPos(ImVec2(0, 20));
+	ImGui::SetNextWindowSize(ImVec2(100, 20));
+	ImGui::SetNextWindowBgAlpha(0.0f);
 
-	void MoneyComponent::AddCoins(int increase)
-	{
-		m_balance += increase;
-	}
+	ImGui::Begin("#MoneyText", &open,
+		ImGuiWindowFlags_NoTitleBar |
+		ImGuiWindowFlags_NoResize |
+		ImGuiWindowFlags_NoMove |
+		ImGuiWindowFlags_NoScrollbar |
+		ImGuiWindowFlags_NoSavedSettings |
+		ImGuiWindowFlags_NoInputs);
 
-	void MoneyComponent::RenderGUI() {
-		bool open = true;
+	std::string displayText = "Coins: " + std::to_string(_balance);
 
-		ImGui::SetNextWindowPos(ImVec2(0, 20));
-		ImGui::SetNextWindowSize(ImVec2(100, 20));
-		ImGui::SetNextWindowBgAlpha(0.0f);
-
-		ImGui::Begin("#MoneyText", &open,
-			ImGuiWindowFlags_NoTitleBar |
-			ImGuiWindowFlags_NoResize |
-			ImGuiWindowFlags_NoMove |
-			ImGuiWindowFlags_NoScrollbar |
-			ImGuiWindowFlags_NoSavedSettings |
-			ImGuiWindowFlags_NoInputs);
-
-		std::string displayText = "Coins: " + std::to_string(m_balance);
-
-		ImGui::Text(displayText.c_str());
-		ImGui::End();
-	}
+	ImGui::Text(displayText.c_str());
+	ImGui::End();
 }

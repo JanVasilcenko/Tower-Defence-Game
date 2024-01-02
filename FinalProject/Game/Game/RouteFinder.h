@@ -5,9 +5,9 @@
 class RouteFinder
 {
 private:
-	std::vector<std::vector<glm::vec2>> m_routes;
-	std::vector<std::vector<int>> m_layout;
-	std::vector<glm::vec2> m_recursiveOut;
+	std::vector<std::vector<glm::vec2>> _routes;
+	std::vector<std::vector<int>> _layout;
+	std::vector<glm::vec2> _recursiveOut;
 
 	bool FindRouteRec(glm::vec2 current, glm::vec2 from);
 	bool CheckNewPosition(int x, int y, int fromX, int fromY);
