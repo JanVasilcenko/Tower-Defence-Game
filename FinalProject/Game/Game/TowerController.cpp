@@ -117,6 +117,16 @@ void TowerController::SetTarget() {
 	
 	auto waveController = waveSpawner.lock()->FindComponent<WaveSpawnerComponent>().lock();
 
+	auto garbage = waveController->enemies.begin();
+	while (garbage != waveController->enemies.end()) {
+		if (garbage->second.lock() == nullptr) {
+			waveController->enemies.erase(garbage++);
+		}
+		else {
+			garbage++;
+		}
+	}
+
 	if (waveController->enemies.size() <= 1) {
 		auto it = waveController->enemies.begin();
 	}
