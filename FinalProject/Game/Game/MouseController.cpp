@@ -119,10 +119,10 @@ namespace MyEngine {
 
         if (callback.m_fixture)
         {
-            b2Body* body = callback.m_fixture->GetBody();
-            m_clickedPosition = body->GetPosition();
+            m_clickedBody = callback.m_fixture->GetBody();
+            m_clickedPosition = m_clickedBody->GetPosition();
 
-            std::string* ptrData = static_cast<std::string*>(body->GetUserData());
+            std::string* ptrData = static_cast<std::string*>(m_clickedBody->GetUserData());
             m_objectMessage = *ptrData;
 
 
@@ -130,7 +130,7 @@ namespace MyEngine {
             if (m_objectMessage == "canBuild" && m_selectedTower)
             {
                 void* vp = static_cast<void*>(new std::string("occupied"));
-                body->SetUserData(vp);
+                m_clickedBody->SetUserData(vp);
             }
 
             return true;
@@ -154,7 +154,7 @@ namespace MyEngine {
 
             auto engine = MyEngine::Engine::GetInstance();
 
-            if (m_objectMessage == "fire")
+            if (m_objectMessage == "fire" && !m_selectedTower)
             {
                 // check for cash 
                 EventManager::EventData eventData;
@@ -165,8 +165,8 @@ namespace MyEngine {
                 // hope for positive pingpong
             }
 
-            // we clicked something
-            if (m_objectMessage == "canBuild")
+            // place tower
+            if (m_objectMessage == "canBuild" )
             {
                 if (!m_selectedTower) return;
 
@@ -176,8 +176,9 @@ namespace MyEngine {
                 auto screenPos = glm::vec3(m_clickedPosition.x * physicsScale, m_clickedPosition.y * physicsScale, 0);
                 
                 m_preTower->SetPosition(screenPos);
-                m_preTower->Update(0.0f); // update go once so that children position get updated corrects
+                m_preTower->Update(0.0f); // update Go once so that children positions get updated correctly
                 if (m_towerCounter > 0) m_preTower->FindComponent<TowerController>().lock()->IsInactive = false;
+                m_preTower->FindComponent<TowerController>().lock()->_tileBody = m_clickedBody;
                 
                 m_selectedTower = false;
             }

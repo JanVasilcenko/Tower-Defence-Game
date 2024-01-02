@@ -25,7 +25,8 @@ namespace MyEngine {
 		void ReadLayout(rapidjson::Value& jsonArray);
 		std::weak_ptr<GameObject> RenderTile(int spriteID, glm::vec3 position, int spriteOrder);
 		void AddDecoration(std::string atlasName, std::shared_ptr<GameObject> tile, int amount);
-
+		void SetRandomSpriteFromAtlas(std::shared_ptr<GameObject> gameObject, std::string atlasID);
+		
 	public:
 		void Init(rapidjson::Value&) override;
 		std::vector<glm::dvec3> GetWayPoints();

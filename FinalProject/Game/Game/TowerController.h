@@ -17,6 +17,7 @@ public:
 	std::string _targetID;
 	int shot_counter = 0;
 	bool IsInactive = true;
+	b2Body* _tileBody;
 
 private:
 	std::weak_ptr<MyEngine::GameObject> waveSpawner;

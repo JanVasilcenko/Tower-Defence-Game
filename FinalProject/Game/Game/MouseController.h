@@ -15,7 +15,8 @@ namespace MyEngine {
 		
 		int m_towerCounter = 0;
 		bool m_selectedTower = false;
-		
+		b2Body* m_clickedBody;
+
 		rapidjson::Value m_towerData;
 
 		bool ClickedObject();

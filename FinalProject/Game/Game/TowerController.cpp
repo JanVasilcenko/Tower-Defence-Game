@@ -130,6 +130,11 @@ void TowerController::SetTarget() {
 
 void TowerController::DestroyTower() {
 	EventManager::getInstance().stopListening("GameOver", listenerID);
+
+	// change tile body data back to "canBuild" so that tiles are not blocked when the game gets restarted
+	void* vp = static_cast<void*>(new std::string("canBuild"));
+	_tileBody->SetUserData(vp);
+
 	auto engine = MyEngine::Engine::GetInstance();
 	auto gameObject = GetGameObject().lock();
 	this->IsInactive = true;
