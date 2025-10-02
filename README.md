@@ -20,3 +20,7 @@ Reset game: R
 Debug feature to kill all minions: Space
 
 Physics debug: F2
+
+<img width="652" height="651" alt="Image" src="https://github.com/user-attachments/assets/3f49cc83-d8b5-472d-803a-a1e9f32e8094" />
+
+<img width="654" height="653" alt="Image" src="https://github.com/user-attachments/assets/daf7b7a8-ab6c-4e01-8a33-339f98910bc8" />
